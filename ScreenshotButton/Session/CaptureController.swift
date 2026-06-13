@@ -55,7 +55,7 @@ final class CaptureController {
 
     private func deliver(_ image: CGImage, sink: SinkKind) async throws {
         switch sink {
-        case .toFile:
+        case .toPreview:
             _ = try await fileSink.deliver(image)
         case .toClipboard:
             clipboardSink.deliver(image)

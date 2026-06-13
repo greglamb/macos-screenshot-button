@@ -10,20 +10,20 @@ struct CaptureControllerTests {
     @Test("start() puts the session into capturing with the chosen mode and sink")
     func startSetsSessionCapturing() {
         let c = makeController()
-        c.start(mode: .window, sink: .toFile)
+        c.start(mode: .window, sink: .toPreview)
         #expect(c.session.state == .capturing)
         #expect(c.session.mode == .window)
-        #expect(c.session.sink == .toFile)
+        #expect(c.session.sink == .toPreview)
     }
 
     @Test(
-        "commitWindow with file sink writes a file and returns to idle",
+        "commitWindow with preview sink writes a file and returns to idle",
         .timeLimit(.minutes(1)))
     func commitWindowWithFileSinkWritesAndReturnsToIdle() async throws {
         let writer = FakeFileWriter()
         let opener = FakePreviewOpener()
         let c = makeController(fileWriter: writer, previewOpener: opener)
-        c.start(mode: .window, sink: .toFile)
+        c.start(mode: .window, sink: .toPreview)
 
         let win = CapturedWindow(id: 1, frame: .zero, title: nil, ownerName: nil)
         try await c.commitWindow(win)
@@ -50,7 +50,7 @@ struct CaptureControllerTests {
     @Test("cancel() returns the session to idle")
     func cancelReturnsToIdle() {
         let c = makeController()
-        c.start(mode: .window, sink: .toFile)
+        c.start(mode: .window, sink: .toPreview)
         c.cancel()
         #expect(c.session.state == .idle)
     }

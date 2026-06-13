@@ -20,8 +20,8 @@ struct MenuView: View {
     }
 
     var body: some View {
-        Button("Window to File") { onCaptureRequested(.window, .toFile) }
-        Button("Area to File") { onCaptureRequested(.area, .toFile) }
+        Button("Window to Preview") { onCaptureRequested(.window, .toPreview) }
+        Button("Area to Preview") { onCaptureRequested(.area, .toPreview) }
         Divider()
         Button("Window to Clipboard") { onCaptureRequested(.window, .toClipboard) }
         Button("Area to Clipboard") { onCaptureRequested(.area, .toClipboard) }

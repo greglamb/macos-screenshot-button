@@ -15,23 +15,23 @@ struct CaptureSessionTests {
 
     @Test("start() transitions to capturing with chosen mode and sink")
     func startTransitionsToCapturingWithModeAndSink() {
-        s.start(mode: .window, sink: .toFile)
+        s.start(mode: .window, sink: .toPreview)
         #expect(s.state == .capturing)
         #expect(s.mode == .window)
-        #expect(s.sink == .toFile)
+        #expect(s.sink == .toPreview)
     }
 
     @Test("start() is a no-op when already capturing")
     func startIsNoOpWhenNotIdle() {
-        s.start(mode: .window, sink: .toFile)
+        s.start(mode: .window, sink: .toPreview)
         s.start(mode: .area, sink: .toClipboard)
         #expect(s.mode == .window)
-        #expect(s.sink == .toFile)
+        #expect(s.sink == .toPreview)
     }
 
     @Test("toggle() swaps mode and clears hover")
     func toggleSwapsModeAndClearsHover() {
-        s.start(mode: .window, sink: .toFile)
+        s.start(mode: .window, sink: .toPreview)
         s.hover(CapturedWindow(id: 1, frame: .zero, title: nil, ownerName: nil))
         s.toggle()
         #expect(s.mode == .area)
@@ -50,7 +50,7 @@ struct CaptureSessionTests {
     @Test("hover only updates in window mode")
     func hoverOnlyUpdatesInWindowMode() {
         let win = CapturedWindow(id: 1, frame: .zero, title: nil, ownerName: nil)
-        s.start(mode: .window, sink: .toFile)
+        s.start(mode: .window, sink: .toPreview)
         s.hover(win)
         #expect(s.hoveredWindow == win)
         s.toggle()  // -> area
@@ -60,7 +60,7 @@ struct CaptureSessionTests {
 
     @Test("cancel() returns to idle")
     func cancelReturnsToIdle() {
-        s.start(mode: .window, sink: .toFile)
+        s.start(mode: .window, sink: .toPreview)
         s.cancel()
         #expect(s.state == .idle)
         #expect(s.hoveredWindow == nil)
@@ -68,7 +68,7 @@ struct CaptureSessionTests {
 
     @Test("commit() moves to delivering and finish() returns to idle")
     func commitMovesToDeliveringThenFinishReturnsToIdle() {
-        s.start(mode: .window, sink: .toFile)
+        s.start(mode: .window, sink: .toPreview)
         s.commit()
         #expect(s.state == .delivering)
         s.finish()
@@ -77,7 +77,7 @@ struct CaptureSessionTests {
 
     @Test("cancel() has no effect while delivering")
     func cancelHasNoEffectDuringDelivering() {
-        s.start(mode: .window, sink: .toFile)
+        s.start(mode: .window, sink: .toPreview)
         s.commit()
         s.cancel()
         #expect(s.state == .delivering)

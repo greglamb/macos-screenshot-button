@@ -12,7 +12,7 @@ final class CaptureSession {
 
     private(set) var state: State = .idle
     private(set) var mode: CaptureMode = .window
-    private(set) var sink: SinkKind = .toFile
+    private(set) var sink: SinkKind = .toPreview
     private(set) var hoveredWindow: CapturedWindow?
 
     init() {}

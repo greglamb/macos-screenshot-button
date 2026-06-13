@@ -1,4 +1,4 @@
-enum SinkKind: Equatable, Sendable {
-    case toFile
+enum SinkKind: String, Sendable, Codable {
+    case toPreview
     case toClipboard
 }
