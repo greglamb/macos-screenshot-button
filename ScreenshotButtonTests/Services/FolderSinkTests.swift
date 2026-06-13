@@ -54,7 +54,7 @@ struct FolderSinkTests {
 
         #expect(notifier.posts == [
             RecordedPost(
-                title: "Screenshot saved to FolderSinkTests",
+                title: "Screenshot saved to \(Self.folder.lastPathComponent)",
                 body: url.lastPathComponent)
         ])
     }
