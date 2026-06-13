@@ -12,6 +12,9 @@ enum SaveFolderStore {
         return URL(fileURLWithPath: path, isDirectory: true)
     }
 
+    /// `folder` must be a directory URL (constructed with `isDirectory: true`)
+    /// so that `load` — which reconstructs with `isDirectory: true` — returns
+    /// an equal URL.
     static func save(_ folder: URL, to defaults: UserDefaults) {
         defaults.set(folder.path, forKey: defaultsKey)
     }
