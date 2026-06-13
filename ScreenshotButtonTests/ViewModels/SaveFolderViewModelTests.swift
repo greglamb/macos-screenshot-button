@@ -58,4 +58,20 @@ struct SaveFolderViewModelTests {
         #expect(vm.folder == before)
         #expect(defaults.string(forKey: SaveFolderStore.defaultsKey) == nil)
     }
+
+    @Test("Cancelling after a prior choose preserves the chosen folder")
+    func cancelAfterChoosePreservesFolder() async {
+        let defaults = Self.ephemeralDefaults()
+        let picker = FakeFolderPicker()
+        let first = URL(fileURLWithPath: "/Users/test/First", isDirectory: true)
+        picker.result = first
+        let vm = SaveFolderViewModel(picker: picker, defaults: defaults)
+        await vm.choose()
+
+        picker.result = nil
+        await vm.choose()
+
+        #expect(vm.folder == first)
+        #expect(SaveFolderStore.load(from: defaults) == first)
+    }
 }
