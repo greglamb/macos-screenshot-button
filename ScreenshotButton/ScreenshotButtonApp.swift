@@ -16,7 +16,8 @@ struct ScreenshotButtonApp: App {
         let controller = CaptureController.live(notifier: notifier)
         let overlays = OverlayManager(controller: controller, notifier: notifier)
         let hotkey = HotkeyMonitor { [overlays] in
-            overlays.begin(mode: .area, sink: .toClipboard)
+            let action = HotkeyActionStore.load(from: .standard)
+            overlays.begin(mode: action.mode, sink: action.sink)
         }
         let settings = HotkeySettingsViewModel(
             monitor: hotkey,
