@@ -4,6 +4,24 @@ import Testing
 @testable import ScreenshotButton
 
 @MainActor
+private final class GatedFolderPicker: FolderPicking {
+    var calls = 0
+    private var continuation: CheckedContinuation<URL?, Never>?
+
+    nonisolated init() {}
+
+    func pickFolder(startingAt current: URL) async -> URL? {
+        calls += 1
+        return await withCheckedContinuation { continuation = $0 }
+    }
+
+    func finish(with url: URL?) {
+        continuation?.resume(returning: url)
+        continuation = nil
+    }
+}
+
+@MainActor
 @Suite("SaveFolderViewModel")
 struct SaveFolderViewModelTests {
     private static func ephemeralDefaults() -> UserDefaults {
@@ -73,5 +91,25 @@ struct SaveFolderViewModelTests {
 
         #expect(vm.folder == first)
         #expect(SaveFolderStore.load(from: defaults) == first)
+    }
+
+    @Test("A second choose while the picker is up is ignored")
+    func secondChooseWhilePickerUpIsIgnored() async {
+        let defaults = Self.ephemeralDefaults()
+        let picker = GatedFolderPicker()
+        let vm = SaveFolderViewModel(picker: picker, defaults: defaults)
+
+        let first = Task { await vm.choose() }
+        // Let the first choose reach the picker's suspension point.
+        while picker.calls == 0 { await Task.yield() }
+        #expect(vm.isChoosing == true)
+
+        await vm.choose()   // must return immediately via the guard
+        #expect(picker.calls == 1)
+
+        picker.finish(with: URL(fileURLWithPath: "/Users/test/Gated", isDirectory: true))
+        await first.value
+        #expect(vm.isChoosing == false)
+        #expect(vm.folder.path == "/Users/test/Gated")
     }
 }

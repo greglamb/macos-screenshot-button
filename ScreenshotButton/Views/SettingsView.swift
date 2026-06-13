@@ -44,9 +44,10 @@ struct SettingsView: View {
                         Button("Choose…") {
                             Task { await saveFolderViewModel.choose() }
                         }
+                        .disabled(saveFolderViewModel.isChoosing)
+                        .accessibilityLabel("Choose save folder")
                     }
                 }
-                .accessibilityLabel("Save folder")
 
                 Text(#"Where "to Folder" captures are saved."#)
                     .font(.caption)
