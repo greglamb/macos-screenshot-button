@@ -1,4 +1,4 @@
-enum CaptureMode: Equatable, Sendable {
+enum CaptureMode: String, Sendable, Codable {
     case window
     case area
 }
