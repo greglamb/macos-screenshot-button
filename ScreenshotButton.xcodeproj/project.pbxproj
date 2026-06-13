@@ -42,6 +42,7 @@
 		630FA7C93E56BB55452BEE11 /* FakeSMAppService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C9391943301CE1D69591FC7 /* FakeSMAppService.swift */; };
 		64397A200CA88CB5DC646766 /* SystemSMAppService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32C1501299D9EC2E91ECECF1 /* SystemSMAppService.swift */; };
 		64FF54C76C602AFEB4681408 /* HotkeySettingsViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C40CEC0D4A0223BA0C66039 /* HotkeySettingsViewModelTests.swift */; };
+		70F0FE53C4E88B032A52EFD6 /* HotkeyActionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FE298680372E3892BAF422B /* HotkeyActionStore.swift */; };
 		76B019FA97AE576614C6135C /* FileSinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35D2FD41EA5FA340276E90B0 /* FileSinkTests.swift */; };
 		7733DE180BE85CC923AC4014 /* SaveFolderStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47C9B7344901B03F01DC1A7B /* SaveFolderStore.swift */; };
 		78A76B9C670FF73FF346FC0A /* WindowEnumerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4D3E832F52B33D9505F25E3 /* WindowEnumerator.swift */; };
@@ -58,6 +59,7 @@
 		A66B57ACA0F73932929B9218 /* SCShareableContentProvidingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5CF37F215DF3D548340152 /* SCShareableContentProvidingTests.swift */; };
 		AE71F41BAABF9F8867209C14 /* FolderSinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E8CEDAF078AAD5544BEACBF /* FolderSinkTests.swift */; };
 		B10684E118129AB41F93A39A /* SystemPasteboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3402F838F9ED6B1CFEBAF2D5 /* SystemPasteboard.swift */; };
+		B6F4B45C153295AC836E4CFA /* HotkeyActionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA9183C8D1E461631B84E0C7 /* HotkeyActionStoreTests.swift */; };
 		B774B2A88ECBDF1A3FB76F84 /* OverlayViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1828EB7E689E95DBEB70E52E /* OverlayViewTests.swift */; };
 		BCE9374E1274B69F1A292895 /* HitTesting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 062F30A6F6F15DED7F730A32 /* HitTesting.swift */; };
 		BD871258A796ACE483318652 /* PixelSizingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34AEA894DB5AD5E5B913627E /* PixelSizingTests.swift */; };
@@ -110,6 +112,7 @@
 		1E3FA1A55629F33DC2CC3320 /* CaptureController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureController.swift; sourceTree = "<group>"; };
 		1E467BC791E8F69462A03FF6 /* Capturer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Capturer.swift; sourceTree = "<group>"; };
 		2B57A8B61360D72AC31B9F8F /* FakeHotkeyMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeHotkeyMonitor.swift; sourceTree = "<group>"; };
+		2FE298680372E3892BAF422B /* HotkeyActionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyActionStore.swift; sourceTree = "<group>"; };
 		32C1501299D9EC2E91ECECF1 /* SystemSMAppService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSMAppService.swift; sourceTree = "<group>"; };
 		3402F838F9ED6B1CFEBAF2D5 /* SystemPasteboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemPasteboard.swift; sourceTree = "<group>"; };
 		340368A8E524522CBF1780C7 /* ScreenCoordinatesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCoordinatesTests.swift; sourceTree = "<group>"; };
@@ -151,6 +154,7 @@
 		9DFE0185078113279B9943D8 /* CapturedWindowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturedWindowTests.swift; sourceTree = "<group>"; };
 		9E0623479B701CF274D804BE /* AreaGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaGeometry.swift; sourceTree = "<group>"; };
 		AA51C029C8887895DCD69BD4 /* CaptureSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSessionTests.swift; sourceTree = "<group>"; };
+		AA9183C8D1E461631B84E0C7 /* HotkeyActionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyActionStoreTests.swift; sourceTree = "<group>"; };
 		AAA9A09E94780AA9E2B55A99 /* CapturedWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturedWindow.swift; sourceTree = "<group>"; };
 		AB79B314FB1B7984EFB3E8BC /* FakeSCShareableContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeSCShareableContent.swift; sourceTree = "<group>"; };
 		AC478E757F39AA824EEBEFCC /* HotkeyBinding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyBinding.swift; sourceTree = "<group>"; };
@@ -275,6 +279,7 @@
 				83D5C7D7713FE2DDA99D5BEA /* FileSink.swift */,
 				F1498D9C9067CDABBE29E8A6 /* FileWriting.swift */,
 				F47CF908350B714358969513 /* FolderSink.swift */,
+				2FE298680372E3892BAF422B /* HotkeyActionStore.swift */,
 				DDB900B0E1DAAA98CFE560F5 /* HotkeyMonitor.swift */,
 				D3FF6E924EC4F929D596A71E /* HotkeyMonitoring.swift */,
 				5EA64D9F703B88977F39F3DC /* LaunchAtLogin.swift */,
@@ -339,6 +344,7 @@
 				67AE72349F8196578412D2D2 /* ClipboardSinkTests.swift */,
 				35D2FD41EA5FA340276E90B0 /* FileSinkTests.swift */,
 				5E8CEDAF078AAD5544BEACBF /* FolderSinkTests.swift */,
+				AA9183C8D1E461631B84E0C7 /* HotkeyActionStoreTests.swift */,
 				03C88F59BCEEF7A487B18979 /* LaunchAtLoginTests.swift */,
 				E932496C45317E1C25983600 /* NotifierTests.swift */,
 				D7BC8B6AB656C530CF868F1C /* PNGEncoderTests.swift */,
@@ -528,6 +534,7 @@
 				3ED17B8B2CA8A158427DE471 /* FolderSink.swift in Sources */,
 				BCE9374E1274B69F1A292895 /* HitTesting.swift in Sources */,
 				3025C0178DE69B5CF12C12A1 /* HotkeyAction.swift in Sources */,
+				70F0FE53C4E88B032A52EFD6 /* HotkeyActionStore.swift in Sources */,
 				482467C99D13847B4326FA06 /* HotkeyBinding.swift in Sources */,
 				CF77AD5BD65B91B8FF969D52 /* HotkeyMonitor.swift in Sources */,
 				4B25B4E6C6D14021AA41BEC1 /* HotkeyMonitoring.swift in Sources */,
@@ -586,6 +593,7 @@
 				76B019FA97AE576614C6135C /* FileSinkTests.swift in Sources */,
 				AE71F41BAABF9F8867209C14 /* FolderSinkTests.swift in Sources */,
 				2B89A5235E04E247274965D5 /* HitTestingTests.swift in Sources */,
+				B6F4B45C153295AC836E4CFA /* HotkeyActionStoreTests.swift in Sources */,
 				EE0D6340066F342C2C9346F9 /* HotkeyActionTests.swift in Sources */,
 				2336379950E76F90BABA30C6 /* HotkeyBindingTests.swift in Sources */,
 				64FF54C76C602AFEB4681408 /* HotkeySettingsViewModelTests.swift in Sources */,
