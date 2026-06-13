@@ -33,6 +33,6 @@ struct OverlayViewTests {
                 nowProvider: { Date(timeIntervalSince1970: 0) }
             )
         )
-        return OverlayManager(controller: controller, notifier: FakeNotifying())
+        return OverlayManager(controller: controller, notifier: notifier)
     }
 }
