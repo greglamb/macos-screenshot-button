@@ -263,4 +263,25 @@ struct HotkeySettingsViewModelTests {
         #expect(HotkeyActionStore.load(from: defaults) == areaToFolder)
         #expect(monitor.applyCalls.isEmpty)
     }
+
+    @Test("setAction survives re-init from same defaults")
+    func setActionRoundTripsAcrossVMReinit() {
+        let defaults = Self.ephemeralDefaults()
+        let vm1 = HotkeySettingsViewModel(
+            monitor: FakeHotkeyMonitor(),
+            defaults: defaults,
+            opener: FakeURLOpener(),
+            notifier: FakeNotifying()
+        )
+        let windowToPreview = HotkeyAction(mode: .window, sink: .toPreview)
+        vm1.setAction(windowToPreview)
+
+        let vm2 = HotkeySettingsViewModel(
+            monitor: FakeHotkeyMonitor(),
+            defaults: defaults,
+            opener: FakeURLOpener(),
+            notifier: FakeNotifying()
+        )
+        #expect(vm2.action == windowToPreview)
+    }
 }

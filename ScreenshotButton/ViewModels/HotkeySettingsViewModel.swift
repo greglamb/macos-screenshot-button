@@ -8,6 +8,8 @@ final class HotkeySettingsViewModel {
 
     private(set) var binding: HotkeyBinding?
     private(set) var permissionDenied: Bool = false
+    // Persisted via HotkeyActionStore (unlike `binding`, which the VM persists
+    // itself) because the app's hotkey callback reads the same store at fire time.
     private(set) var action: HotkeyAction
 
     private let monitor: any HotkeyMonitoring
