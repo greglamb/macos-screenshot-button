@@ -33,12 +33,10 @@ struct HotkeyActionTests {
         #expect(action.label == expected)
     }
 
-    @Test("Codable round-trip preserves every action")
-    func codableRoundTrip() throws {
-        for action in HotkeyAction.all {
-            let data = try JSONEncoder().encode(action)
-            let decoded = try JSONDecoder().decode(HotkeyAction.self, from: data)
-            #expect(decoded == action)
-        }
+    @Test("Codable round-trip preserves every action", arguments: HotkeyAction.all)
+    func codableRoundTrip(action: HotkeyAction) throws {
+        let data = try JSONEncoder().encode(action)
+        let decoded = try JSONDecoder().decode(HotkeyAction.self, from: data)
+        #expect(decoded == action)
     }
 }
