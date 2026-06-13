@@ -10,6 +10,7 @@ final class FakeFileWriter: FileWriting {
     var writtenData: Data?
     var createdDirectories: [URL] = []
     var writeError: Error?
+    var createDirectoryError: Error?
 
     nonisolated init() {}
 
@@ -19,6 +20,7 @@ final class FakeFileWriter: FileWriting {
         writtenData = data
     }
     func createDirectory(at url: URL) throws {
+        if let createDirectoryError { throw createDirectoryError }
         createdDirectories.append(url)
     }
 }

@@ -71,4 +71,18 @@ struct FolderSinkTests {
         }
         #expect(notifier.posts.isEmpty)
     }
+
+    @Test("Directory-creation failure propagates and posts no notification")
+    func createDirectoryFailurePropagatesWithoutNotification() {
+        let writer = FakeFileWriter()
+        writer.createDirectoryError = FakeFileWriter.StubError()
+        let notifier = FakeNotifying()
+        let sink = makeSink(writer: writer, notifier: notifier)
+
+        #expect(throws: FakeFileWriter.StubError.self) {
+            try sink.deliver(FakeScreenshotManager.makeDummy())
+        }
+        #expect(notifier.posts.isEmpty)
+        #expect(writer.writtenURL == nil)
+    }
 }

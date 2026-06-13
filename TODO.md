@@ -24,7 +24,6 @@
 - `ARCHITECTURE.md` lists module sub-directories that materialized as the matching tasks landed; keep it in sync as the layout evolves.
 - The `xcode-build-server`-driven SourceKit index occasionally lags after `xcodegen generate`; `bin/regen` already runs both. If LSP diagnostics persist, run `./bin/regen` again.
 - **Reveal-in-Finder on notification click** — clicking the "Screenshot saved to <folder>" notification should open the folder/select the file in Finder. Deferred from the 2026-06-12 hotkey-action/folder-sink design; needs a UNNotificationCategory with a reveal action plus a delegate route in `Notifier`.
-- **`FolderSink` directory-creation failure test** — `FakeFileWriter.createDirectory` cannot be made to throw, so the "folder not creatable → no notification, error propagates" path is untested (the write-failure path IS tested). Add a `createDirectoryError` injection to `FakeFileWriter` and a `FolderSink` test. Flagged in the Task 4 code review (2026-06-12).
 
 ## Deferred from HDMI-capture fixes (2026-04-17)
 
