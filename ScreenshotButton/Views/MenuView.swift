@@ -20,11 +20,14 @@ struct MenuView: View {
     }
 
     var body: some View {
-        Button("Window to Preview") { onCaptureRequested(.window, .toPreview) }
-        Button("Area to Preview") { onCaptureRequested(.area, .toPreview) }
+        captureButton(HotkeyAction(mode: .window, sink: .toPreview))
+        captureButton(HotkeyAction(mode: .area, sink: .toPreview))
         Divider()
-        Button("Window to Clipboard") { onCaptureRequested(.window, .toClipboard) }
-        Button("Area to Clipboard") { onCaptureRequested(.area, .toClipboard) }
+        captureButton(HotkeyAction(mode: .window, sink: .toClipboard))
+        captureButton(HotkeyAction(mode: .area, sink: .toClipboard))
+        Divider()
+        captureButton(HotkeyAction(mode: .window, sink: .toFolder))
+        captureButton(HotkeyAction(mode: .area, sink: .toFolder))
         Divider()
         Toggle("Launch at Login", isOn: $launchAtLoginEnabled)
             .onChange(of: launchAtLoginEnabled) { _, newValue in
@@ -53,6 +56,10 @@ struct MenuView: View {
         Text("Version \(Self.versionString)")
             .font(.caption)
             .foregroundStyle(.secondary)
+    }
+
+    private func captureButton(_ action: HotkeyAction) -> some View {
+        Button(action.label) { onCaptureRequested(action.mode, action.sink) }
     }
 
     /// `CFBundleShortVersionString` from the app bundle. Released builds show
