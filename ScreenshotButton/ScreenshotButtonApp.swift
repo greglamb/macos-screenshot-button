@@ -7,6 +7,7 @@ struct ScreenshotButtonApp: App {
     @State private var controller: CaptureController
     @State private var overlays: OverlayManager
     @State private var hotkeySettings: HotkeySettingsViewModel
+    @State private var saveFolder = SaveFolderViewModel()
     private let launchAtLogin = LaunchAtLogin()
     private let notifier: Notifier
 
@@ -84,7 +85,7 @@ struct ScreenshotButtonApp: App {
         }
 
         Settings {
-            SettingsView(viewModel: hotkeySettings)
+            SettingsView(viewModel: hotkeySettings, saveFolderViewModel: saveFolder)
         }
     }
 }
