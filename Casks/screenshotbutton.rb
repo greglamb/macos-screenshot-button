@@ -4,7 +4,7 @@ cask "screenshotbutton" do
 
   url "https://github.com/greglamb/macos-screenshot-button-app/releases/download/v#{version}/ScreenshotButton-#{version}.dmg"
   name "ScreenshotButton"
-  desc "Menu bar app for window and area screenshots to file or clipboard"
+  desc "Menu bar app for window and area screenshots to Preview, a folder, or the clipboard"
   homepage "https://github.com/greglamb/macos-screenshot-button-app"
 
   depends_on macos: ">= :sonoma"
