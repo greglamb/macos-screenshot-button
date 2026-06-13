@@ -48,13 +48,13 @@ struct SettingsView: View {
                 }
                 .accessibilityLabel("Save folder")
 
-                Text("Where \u{201C}to Folder\u{201D} captures are saved.")
+                Text(#"Where "to Folder" captures are saved."#)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             Section {
-                Text("Tip: macOS may map F1\u{2013}F12 to media keys. Hold Fn or enable F-keys-as-standard-keys in System Settings \u{2192} Keyboard.")
+                Text(#"Tip: macOS may map F1–F12 to media keys. Hold Fn or enable F-keys-as-standard-keys in System Settings → Keyboard."#)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
