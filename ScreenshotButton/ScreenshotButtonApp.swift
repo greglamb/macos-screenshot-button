@@ -8,10 +8,12 @@ struct ScreenshotButtonApp: App {
     @State private var overlays: OverlayManager
     @State private var hotkeySettings: HotkeySettingsViewModel
     private let launchAtLogin = LaunchAtLogin()
-    private let notifier = Notifier()
+    private let notifier: Notifier
 
     init() {
-        let controller = CaptureController.live()
+        let notifier = Notifier()
+        self.notifier = notifier
+        let controller = CaptureController.live(notifier: notifier)
         let overlays = OverlayManager(controller: controller, notifier: notifier)
         let hotkey = HotkeyMonitor { [overlays] in
             overlays.begin(mode: .area, sink: .toClipboard)
@@ -88,12 +90,13 @@ struct ScreenshotButtonApp: App {
 
 extension CaptureController {
     @MainActor
-    static func live() -> CaptureController {
+    static func live(notifier: any Notifying) -> CaptureController {
         CaptureController(
             enumerator: WindowEnumerator(),
             capturer: Capturer(manager: SCScreenshotManagerAdapter()),
             fileSink: FileSink(),
-            clipboardSink: ClipboardSink()
+            clipboardSink: ClipboardSink(),
+            folderSink: FolderSink(notifier: notifier)
         )
     }
 }

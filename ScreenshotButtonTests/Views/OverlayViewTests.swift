@@ -15,6 +15,7 @@ struct OverlayViewTests {
     }
 
     private static func makeManager() -> OverlayManager {
+        let notifier = FakeNotifying()
         let controller = CaptureController(
             enumerator: FakeSCShareableContent(result: .success([])),
             capturer: Capturer(manager: FakeScreenshotManager()),
@@ -24,7 +25,13 @@ struct OverlayViewTests {
                 nowProvider: { Date(timeIntervalSince1970: 0) },
                 tempDirectoryProvider: { URL(fileURLWithPath: NSTemporaryDirectory()) }
             ),
-            clipboardSink: ClipboardSink(pasteboard: FakePasteboard())
+            clipboardSink: ClipboardSink(pasteboard: FakePasteboard()),
+            folderSink: FolderSink(
+                writer: FakeFileWriter(),
+                notifier: notifier,
+                folderProvider: { URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true) },
+                nowProvider: { Date(timeIntervalSince1970: 0) }
+            )
         )
         return OverlayManager(controller: controller, notifier: FakeNotifying())
     }

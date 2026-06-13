@@ -55,10 +55,28 @@ struct CaptureControllerTests {
         #expect(c.session.state == .idle)
     }
 
+    @Test(
+        "commitArea with folder sink writes into the folder and notifies",
+        .timeLimit(.minutes(1)))
+    func commitAreaWithFolderSinkWritesAndNotifies() async throws {
+        let folderWriter = FakeFileWriter()
+        let notifier = FakeNotifying()
+        let c = makeController(folderWriter: folderWriter, notifier: notifier)
+        c.start(mode: .area, sink: .toFolder)
+
+        try await c.commitArea(CGRect(x: 0, y: 0, width: 10, height: 10), displayID: 1)
+
+        #expect(folderWriter.writtenURL?.deletingLastPathComponent().path == "/tmp/CaptureControllerTests")
+        #expect(notifier.posts.count == 1)
+        #expect(c.session.state == .idle)
+    }
+
     private func makeController(
         fileWriter: FakeFileWriter = FakeFileWriter(),
         previewOpener: FakePreviewOpener = FakePreviewOpener(),
-        pasteboard: FakePasteboard = FakePasteboard()
+        pasteboard: FakePasteboard = FakePasteboard(),
+        folderWriter: FakeFileWriter = FakeFileWriter(),
+        notifier: FakeNotifying = FakeNotifying()
     ) -> CaptureController {
         CaptureController(
             enumerator: FakeSCShareableContent(result: .success([])),
@@ -69,7 +87,13 @@ struct CaptureControllerTests {
                 nowProvider: { Date(timeIntervalSince1970: 0) },
                 tempDirectoryProvider: { URL(fileURLWithPath: NSTemporaryDirectory()) }
             ),
-            clipboardSink: ClipboardSink(pasteboard: pasteboard)
+            clipboardSink: ClipboardSink(pasteboard: pasteboard),
+            folderSink: FolderSink(
+                writer: folderWriter,
+                notifier: notifier,
+                folderProvider: { URL(fileURLWithPath: "/tmp/CaptureControllerTests", isDirectory: true) },
+                nowProvider: { Date(timeIntervalSince1970: 0) }
+            )
         )
     }
 }

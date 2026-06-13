@@ -13,18 +13,21 @@ final class CaptureController {
     private let capturer: Capturer
     private let fileSink: FileSink
     private let clipboardSink: ClipboardSink
+    private let folderSink: FolderSink
     private let log = Logger(subsystem: "dev.greglamb.ScreenshotButton", category: "capture")
 
     init(
         enumerator: any SCShareableContentProviding,
         capturer: Capturer,
         fileSink: FileSink,
-        clipboardSink: ClipboardSink
+        clipboardSink: ClipboardSink,
+        folderSink: FolderSink
     ) {
         self.enumerator = enumerator
         self.capturer = capturer
         self.fileSink = fileSink
         self.clipboardSink = clipboardSink
+        self.folderSink = folderSink
     }
 
     func start(mode: CaptureMode, sink: SinkKind) {
@@ -59,6 +62,8 @@ final class CaptureController {
             _ = try await fileSink.deliver(image)
         case .toClipboard:
             clipboardSink.deliver(image)
+        case .toFolder:
+            _ = try folderSink.deliver(image)
         }
     }
 }
