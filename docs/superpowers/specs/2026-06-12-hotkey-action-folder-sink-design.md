@@ -88,7 +88,9 @@ Three user-facing changes:
   2. `try writer.createDirectory(at: folder)` (auto-creates a missing folder,
      same call `FileSink` uses)
   3. `PNGEncoder.encode(image)` → `try writer.write(data, to: url)`
-  4. `notifier.post(title: "Screenshot saved", body: "Saved <filename> to <folder.lastPathComponent>.")`
+  4. `notifier.post(title: "Screenshot saved to <folder.lastPathComponent>", body: <filename>)`
+     — title carries the whole story; body adds the filename without
+     repeating "saved" (writing-for-interfaces pass, 2026-06-12).
   5. returns the URL; any step throwing propagates to the caller.
 - **`Services/SaveFolderStore.swift`** — statics, key `"saveFolderPath"`:
   - `load(from: UserDefaults) -> URL` — stored path if present, else
@@ -111,13 +113,17 @@ Three user-facing changes:
   `Window to Preview` / `Area to Preview` ‖ `Window to Clipboard` /
   `Area to Clipboard` ‖ `Window to Folder` / `Area to Folder`,
   followed by the existing Launch-at-Login / Settings… / Quit / version block.
-- **`SettingsView`**:
-  - "Capture Hotkeys" section: existing F-key picker, plus a new
-    "Hotkey performs" picker over `HotkeyAction.all` bound to
-    `HotkeySettingsViewModel.action`.
-  - New "Saving" section: `LabeledContent("Save to folder")` showing the
-    current folder name with a "Choose…" button. Window height grows to
-    ~340pt.
+- **`SettingsView`** (copy resolved by the writing-for-interfaces pass,
+  2026-06-12):
+  - Section header becomes "Capture Hotkey" (singular — there is one).
+  - The F-key picker is relabeled from "Area to Clipboard" (which becomes
+    false once the action is selectable) to "Hotkey"; its accessibility
+    label becomes "Capture hotkey".
+  - New "Action" picker (noun label, consistent with sibling labels) over
+    `HotkeyAction.all`, bound to `HotkeySettingsViewModel.action`.
+  - New "Saving" section: `LabeledContent("Save Folder")` showing the
+    current folder name with a "Choose…" button, plus a caption
+    "Where “to Folder” captures are saved." Window height grows to ~340pt.
 - **`Services/FolderPicking.swift`** + **`SystemFolderPicker`** — protocol
   wrapper over `NSOpenPanel` (`canChooseDirectories = true`,
   `canChooseFiles = false`, `canCreateDirectories = true`,
@@ -130,8 +136,10 @@ Three user-facing changes:
   (loaded in `init`) and `setAction(_:)` persisting via `HotkeyActionStore`.
   Key-binding behavior (apply/permission flow) is unchanged; the action picker
   never touches the monitor.
-- Copy (menu labels, picker label, notification text) gets a
-  `writing-for-interfaces` pass during implementation.
+- Copy word list (from the writing-for-interfaces pass): "Preview" (the
+  app, never "file"), "Clipboard", "Folder", "Hotkey" (one word),
+  "Choose…" (true ellipsis), notification titles "Capture failed" /
+  "Screenshot saved to <folder>".
 
 ## Section 4 — Wiring, error handling
 
@@ -177,6 +185,9 @@ Existing tests touching `SinkKind.toFile` are renamed mechanically.
   HotkeyActionStore, FolderPicking, SaveFolderViewModel, HotkeyAction,
   ScreenshotFilename) and data-flow diagram (`.toFolder` branch; hotkey flow
   reads the persisted action).
+- `README.md` — the "Use" section still says "Window to File / Clipboard"
+  and "File captures open in Preview"; update for the rename and the new
+  Folder options.
 - `TODO.md` — deferred: clicking the "Screenshot saved" notification reveals
   the file in Finder.
 
