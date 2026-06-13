@@ -217,4 +217,50 @@ struct HotkeySettingsViewModelTests {
         let expected = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
         #expect(opener.openedURLs == [expected])
     }
+
+    @Test("Fresh defaults start with the default hotkey action")
+    func freshDefaultsHasDefaultAction() {
+        let vm = HotkeySettingsViewModel(
+            monitor: FakeHotkeyMonitor(),
+            defaults: Self.ephemeralDefaults(),
+            opener: FakeURLOpener(),
+            notifier: FakeNotifying()
+        )
+        #expect(vm.action == .defaultAction)
+    }
+
+    @Test("A persisted action is loaded on init")
+    func loadsPersistedAction() {
+        let defaults = Self.ephemeralDefaults()
+        let windowToFolder = HotkeyAction(mode: .window, sink: .toFolder)
+        HotkeyActionStore.save(windowToFolder, to: defaults)
+
+        let vm = HotkeySettingsViewModel(
+            monitor: FakeHotkeyMonitor(),
+            defaults: defaults,
+            opener: FakeURLOpener(),
+            notifier: FakeNotifying()
+        )
+
+        #expect(vm.action == windowToFolder)
+    }
+
+    @Test("setAction persists and updates without touching the monitor")
+    func setActionPersistsAndUpdates() {
+        let monitor = FakeHotkeyMonitor()
+        let defaults = Self.ephemeralDefaults()
+        let vm = HotkeySettingsViewModel(
+            monitor: monitor,
+            defaults: defaults,
+            opener: FakeURLOpener(),
+            notifier: FakeNotifying()
+        )
+        let areaToFolder = HotkeyAction(mode: .area, sink: .toFolder)
+
+        vm.setAction(areaToFolder)
+
+        #expect(vm.action == areaToFolder)
+        #expect(HotkeyActionStore.load(from: defaults) == areaToFolder)
+        #expect(monitor.applyCalls.isEmpty)
+    }
 }

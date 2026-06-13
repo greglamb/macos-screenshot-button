@@ -8,6 +8,7 @@ final class HotkeySettingsViewModel {
 
     private(set) var binding: HotkeyBinding?
     private(set) var permissionDenied: Bool = false
+    private(set) var action: HotkeyAction
 
     private let monitor: any HotkeyMonitoring
     private let defaults: UserDefaults
@@ -23,6 +24,7 @@ final class HotkeySettingsViewModel {
         self.opener = opener
         self.notifier = notifier
         self.binding = Self.load(from: defaults)
+        self.action = HotkeyActionStore.load(from: defaults)
     }
 
     func setBinding(_ new: HotkeyBinding?) {
@@ -37,6 +39,13 @@ final class HotkeySettingsViewModel {
             permissionDenied = true
             notifier.postPermissionDenied(kind: .accessibility)
         }
+    }
+
+    /// The action picker never touches the monitor — which key fires is a
+    /// separate concern from what it does when fired.
+    func setAction(_ new: HotkeyAction) {
+        HotkeyActionStore.save(new, to: defaults)
+        action = new
     }
 
     private func persist(_ value: HotkeyBinding?) {
