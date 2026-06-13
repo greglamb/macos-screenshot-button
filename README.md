@@ -28,11 +28,11 @@ Download the latest `.dmg` from [Releases](https://github.com/greglamb/macos-scr
 ## Use
 
 1. Click the viewfinder icon in the menu bar.
-2. Choose **Window to File / Clipboard** or **Area to File / Clipboard**.
+2. Choose a capture action: **Window/Area to Preview**, **Window/Area to Clipboard**, or **Window/Area to Folder**.
 3. In window mode, hover a window and click. In area mode, drag a rectangle.
 4. Press **Space** to swap mode mid-capture. Press **Esc** to cancel.
 
-File captures open in Preview. Clipboard captures are pasted into any app that accepts images.
+Preview captures open in the Preview app. Clipboard captures paste into any app that accepts images. Folder captures save a timestamped PNG into your chosen folder (Settings → Saving; defaults to Pictures) and confirm with a notification.
 
 ## Requirements
 

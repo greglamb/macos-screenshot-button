@@ -6,7 +6,14 @@ All notable user-facing changes to ScreenshotButton are documented here.
 
 ### Added
 
+- **"… to Folder" capture options.** "Window to Folder" and "Area to Folder" save a timestamped PNG (`ScreenshotButton-yyyy-MM-dd-HH-mm-ss.png`) straight into a configurable folder — no Preview, no save dialog. A notification ("Screenshot saved to <folder>") confirms each save; failures surface as the existing "Capture failed" notification.
+- **Save folder setting.** Settings → Saving shows the current save folder with a Choose… button (standard folder picker). Defaults to the user's Pictures folder.
+- **Selectable hotkey action.** Settings → Capture Hotkey gains an "Action" picker: the global hotkey can now trigger any of the six capture actions. Defaults to "Area to Clipboard" (the previous hardcoded behavior), so existing setups are unchanged.
+
 ### Changed
+
+- Menu items "Window to File" / "Area to File" renamed to "Window to Preview" / "Area to Preview" — they have always opened the capture in Preview, and the new "… to Folder" options are the ones that write a file you keep.
+- The Settings hotkey picker is now labeled "Hotkey" (was "Area to Clipboard", which stopped being accurate once the action became selectable), and the section header is "Capture Hotkey".
 
 ### Fixed
 

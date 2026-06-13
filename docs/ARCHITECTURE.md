@@ -2,7 +2,7 @@
 
 ## Overview
 
-**macos-screenshot-button** is a macOS utility (Swift/SwiftUI) for capturing windows or drawn regions to a PNG file (opened in Preview) or the system clipboard.
+**macos-screenshot-button** is a macOS utility (Swift/SwiftUI) for capturing windows or drawn regions to a PNG file (opened in Preview), saved straight to a chosen folder, or the system clipboard.
 
 - Platform: macOS 14+ (Sonoma)
 - Language: Swift 6 (strict concurrency)
@@ -26,13 +26,14 @@ This installs XcodeGen and `xcode-build-server` via Homebrew if missing, regener
 ```
 ScreenshotButton/
 ├── Core/              value types: CaptureMode, SinkKind, CapturedWindow, AreaGeometry,
-│                      HitTesting, ScreenCoordinates
+│                      HitTesting, ScreenCoordinates, HotkeyAction, ScreenshotFilename
 ├── Services/          protocol-wrapped Apple APIs (paired files: FooProtocol.swift +
 │                      SystemFoo.swift): WindowEnumerator, Capturer, FileSink, ClipboardSink,
-│                      LaunchAtLogin, TempCleanup, Notifier, PNGEncoder, HotkeyMonitor
+│                      LaunchAtLogin, TempCleanup, Notifier, PNGEncoder, HotkeyMonitor,
+│                      FolderSink, SaveFolderStore, HotkeyActionStore, FolderPicking (+SystemFolderPicker)
 ├── Session/           CaptureSession (state machine), CaptureController (coordinator)
 ├── Views/             SwiftUI views + AppKit view subclasses: MenuView, OverlayView, OverlayPanel, SettingsView
-├── ViewModels/        @Observable coordinators + handlers: OverlayManager, AutolaunchToggleHandler, HotkeySettingsViewModel
+├── ViewModels/        @Observable coordinators + handlers: OverlayManager, AutolaunchToggleHandler, HotkeySettingsViewModel, SaveFolderViewModel
 ├── Info.plist         generated from Project.yml
 └── ScreenshotButtonApp.swift   @main entry point
 
@@ -41,9 +42,10 @@ ScreenshotButtonTests/
 ├── Services/          service tests with injected fakes
 ├── Session/           state-machine and coordinator tests
 ├── UI/                AutolaunchHandlerTests (ViewModel tests mirror ViewModels/)
+├── ViewModels/        HotkeySettingsViewModelTests, SaveFolderViewModelTests
 ├── Fakes/             FakeSCShareableContent, FakeScreenshotManager (actor),
 │                      FakeFileWriter, FakePreviewOpener, FakePasteboard, FakeSMAppServiceAPI,
-│                      FakeURLOpener, FakeNotifying
+│                      FakeURLOpener, FakeNotifying, FakeFolderPicker
 └── Support/           Tags.swift (Swift Testing custom tags: .slow, .fileSystem, .ui)
 ```
 
@@ -65,14 +67,15 @@ Menu click  →  OverlayManager.begin(mode:sink:)
                  (CaptureSession → .delivering)
             →  Capturer.capture(target)  →  CGImage
             →  Sink:
-                 .toFile        → PNGEncoder → FileWriter → PreviewOpener (NSWorkspace)
+                 .toPreview     → PNGEncoder → FileWriter → PreviewOpener (NSWorkspace)
                  .toClipboard   → NSImage → PasteboardWriting
+                 .toFolder      → PNGEncoder → FileWriter (SaveFolderStore folder) → Notifier
             →  CaptureSession.finish() → .idle
 
 Hotkey press (F-key alone, no modifiers; delivered via global event monitor)
             →  NSEvent global monitor fires (HotkeyMonitor)
             →  onFire callback (configured in ScreenshotButtonApp.init)
-            →  OverlayManager.begin(mode: .area, sink: .toClipboard)
+            →  HotkeyActionStore.load() → OverlayManager.begin(mode:sink:)
             →  (same downstream flow as menu click)
 ```
 

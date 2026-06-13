@@ -3,10 +3,10 @@
 ## Deferred from v1
 
 - **Global hotkeys** for the four capture modes — scope-cut to keep v1 menu-only. No hotkey recorder UI, no collision-detection with macOS's built-in `Cmd-Shift-3/4/5`. (First slice — Area-to-Clipboard only — designed 2026-04-28: `docs/superpowers/specs/2026-04-28-area-to-clipboard-hotkey-design.md`.)
-- **Global hotkeys for the remaining three modes** (Window-to-File, Area-to-File, Window-to-Clipboard) — A→C ships in v0.0.8; persistence is dictionary-typed so adding rows to `SettingsView` is a UI-only change.
+- ~~**Global hotkeys for the remaining capture modes**~~ — **superseded (2026-06-12)**: the single global hotkey now triggers any of the six capture actions via the Settings → Capture Hotkey "Action" picker, rather than one binding per mode.
 - **Cursor inclusion** option (currently always off; matches macOS default).
 - **Sparkle auto-updates** — brew handles updates for now.
-- **Configurable save location** — v1 writes to `NSTemporaryDirectory()` and hands the file to Preview; user saves via Preview's Save dialog.
+- ~~**Configurable save location**~~ — **delivered (2026-06-12)** for the new "… to Folder" sink (Settings → Saving, defaults to Pictures). The "… to Preview" sink still writes to `NSTemporaryDirectory()` and hands the file to Preview by design.
 - **On-screen mode indicator** during capture — relies on cursor + window-highlight cues only.
 
 ## Known limitations
@@ -23,6 +23,8 @@
 
 - `ARCHITECTURE.md` lists module sub-directories that materialized as the matching tasks landed; keep it in sync as the layout evolves.
 - The `xcode-build-server`-driven SourceKit index occasionally lags after `xcodegen generate`; `bin/regen` already runs both. If LSP diagnostics persist, run `./bin/regen` again.
+- **Reveal-in-Finder on notification click** — clicking the "Screenshot saved to <folder>" notification should open the folder/select the file in Finder. Deferred from the 2026-06-12 hotkey-action/folder-sink design; needs a UNNotificationCategory with a reveal action plus a delegate route in `Notifier`.
+- **`FolderSink` directory-creation failure test** — `FakeFileWriter.createDirectory` cannot be made to throw, so the "folder not creatable → no notification, error propagates" path is untested (the write-failure path IS tested). Add a `createDirectoryError` injection to `FakeFileWriter` and a `FolderSink` test. Flagged in the Task 4 code review (2026-06-12).
 
 ## Deferred from HDMI-capture fixes (2026-04-17)
 
@@ -76,7 +78,7 @@ Full history preserved in git on the `fix/capture-bugs` branch (commits from 202
 - **Tighter window-picker filtering** — the current `SCShareableContent` filter excludes off-screen/minimized/untitled windows, but still admits sub-pixel windows (tooltips, invisible helpers) and non-normal layers (menu bar, floating panels). If users report picking chrome, add `frame.width/height >= 20` and `windowLayer == 0`.
 - **`Casks/screenshotbutton.rb` `zap trash:` audit (resolved 2026-04-14):** Confirmed `LaunchAtLogin.setEnabled` writes the `launchAtLogin` flag via `UserDefaults.standard`, which lands in `~/Library/Preferences/dev.greglamb.ScreenshotButton.plist`. The existing `zap trash:` entry is correct; no change needed.
 - **`SettingsView` accessibility label on "Open Settings" button** — flagged in Task 10 code review (2026-04-28). The Picker has `.accessibilityLabel("Area-to-Clipboard hotkey")`; the banner's `Button("Open Settings")` should also get `.accessibilityLabel("Open Input Monitoring settings")` so VoiceOver users encountering the row out of context disambiguate which "Settings" is being opened.
-- **`SettingsView` fixed-frame vs. Dynamic Type** — flagged in Task 10 code review (2026-04-28). The `.frame(width: 480, height: 260)` is the spec'd choice for v1 and matches the macOS preferences pattern, but at very large Dynamic Type / accessibility text sizes the long Fn-tip text could clip. Re-evaluate after Task 13's manual verification on real hardware. If clipping appears, swap to `.frame(minWidth: 480, minHeight: 260)`.
+- **`SettingsView` fixed-frame vs. Dynamic Type** — flagged in Task 10 code review (2026-04-28). The `.frame(width: 480, height: 340)` is the spec'd choice for v1 and matches the macOS preferences pattern, but at very large Dynamic Type / accessibility text sizes the long Fn-tip text could clip. Re-evaluate after Task 13's manual verification on real hardware. If clipping appears, swap to `.frame(minWidth: 480, minHeight: 340)`. Re-flagged in the Task 12 code review (2026-06-12) after the Saving section grew the window.
 
 ## Rejected approaches
 
