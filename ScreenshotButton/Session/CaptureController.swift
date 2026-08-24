@@ -56,6 +56,13 @@ final class CaptureController {
         try await deliver(image, sink: session.sink)
     }
 
+    func commitFullScreen(displayID: CGDirectDisplayID) async throws {
+        session.commit()
+        defer { session.finish() }
+        let image = try await capturer.captureFullScreen(displayID: displayID)
+        try await deliver(image, sink: session.sink)
+    }
+
     private func deliver(_ image: CGImage, sink: SinkKind) async throws {
         switch sink {
         case .toPreview:

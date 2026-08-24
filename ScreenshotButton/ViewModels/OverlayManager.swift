@@ -78,21 +78,13 @@ final class OverlayManager {
             dismiss()
             return
         }
-        tearDown()
-        deliveryTask = Task { [weak self] in
-            guard let self else { return }
-            do {
-                try await self.controller.commitWindow(target)
-            } catch is CancellationError {
-                self.controller.cancel()
-            } catch let error as SCStreamError where error.code == .userDeclined {
-                self.notifier.postPermissionDenied(kind: .screenRecording)
-                self.controller.cancel()
-            } catch {
-                self.notifier.post(title: "Capture failed", body: "Please try again.")
-                self.controller.cancel()
-            }
-        }
+        deliver { controller in try await controller.commitWindow(target) }
+    }
+
+    /// Full-screen mode: any click picks the display the overlay sits on.
+    func didClickFullScreen(on view: OverlayView) {
+        let displayID = view.screen.displayID
+        deliver { controller in try await controller.commitFullScreen(displayID: displayID) }
     }
 
     func didCompleteArea(from start: CGPoint, to end: CGPoint, on view: OverlayView) {
@@ -114,11 +106,21 @@ final class OverlayManager {
             rect: localCocoa,
             referenceHeight: view.screen.frame.height
         )
+        deliver { controller in try await controller.commitArea(localQuartz, displayID: displayID) }
+    }
+
+    /// Tears the overlays down, then runs `commit` on a fresh task. The
+    /// teardown-before-task ordering matters: it gives the window server a
+    /// runloop turn to hide our panels before ScreenCaptureKit reads the
+    /// screen, so the overlay tint never lands in the capture.
+    private func deliver(
+        _ commit: @escaping @MainActor (CaptureController) async throws -> Void
+    ) {
         tearDown()
         deliveryTask = Task { [weak self] in
             guard let self else { return }
             do {
-                try await self.controller.commitArea(localQuartz, displayID: displayID)
+                try await commit(self.controller)
             } catch is CancellationError {
                 self.controller.cancel()
             } catch let error as SCStreamError where error.code == .userDeclined {
@@ -161,7 +163,7 @@ final class OverlayManager {
 }
 
 extension NSScreen {
-    fileprivate var displayID: CGDirectDisplayID {
+    var displayID: CGDirectDisplayID {
         if let number = deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber {
             return number.uint32Value
         }

@@ -11,6 +11,8 @@
 
 ## Known limitations
 
+- **Full-screen capture takes one display per capture**, not all displays at once (macOS's own `Cmd-Shift-3` writes one file per display). Multi-display users click the screen they want. Capturing every display in one action would need the sinks to accept more than a single `CGImage`.
+
 - Window captures have no composited drop shadow (intentionally dropped from spec — we capture isolated window pixels via `SCScreenshotManager`, which doesn't include the system shadow).
 - After granting Screen Recording permission, macOS automatically restarts the app — expected platform behavior, not a bug.
 - Permission re-prompt UX is delivered via system notification; users with notifications disabled for ScreenshotButton will not see the prompt.
@@ -26,6 +28,9 @@
 - **Reveal-in-Finder on notification click** — clicking the "Screenshot saved to <folder>" notification should open the folder/select the file in Finder. Deferred from the 2026-06-12 hotkey-action/folder-sink design; needs a UNNotificationCategory with a reveal action plus a delegate route in `Notifier`.
 
 ## Deferred from HDMI-capture fixes (2026-04-17)
+
+- **Notification authorization still prompts under test.** `RunContext.isRunningTests()` now gates the Accessibility probe at launch so `xcodebuild test` stops raising the "would like to control this computer" dialog, but `Notifier.requestAuthorization()` is not gated. It has not been a problem in practice (notification grants are keyed to bundle id, not code signature, so it prompts once), but gate it too if it starts firing per-run.
+- **Local test runs must not pass `CODE_SIGN_IDENTITY=-`.** Debug builds are deliberately signed "Developer ID Application" so TCC grants survive rebuilds; overriding with ad-hoc signing changes the designated requirement to a per-build cdhash and re-triggers permission prompts. Use the plain command `bin/setup` prints.
 
 - **Capture-dimension debug logging in `SCScreenshotManagerAdapter`** — the `pointPixelScale`/`width`/`height` wiring is now correct, but silent when wrong. A single `os.Logger.debug("capture dims: \(w)x\(h) @ scale=\(filter.pointPixelScale)")` gated `#if DEBUG` would surface a future regression of this class without shipping verbose logs to users. Flagged during Task 2 code review; out of scope for the fix commit itself.
 

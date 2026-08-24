@@ -47,6 +47,20 @@ struct CaptureControllerTests {
         #expect(c.session.state == .idle)
     }
 
+    @Test(
+        "commitFullScreen with clipboard sink writes to the pasteboard and returns to idle",
+        .timeLimit(.minutes(1)))
+    func commitFullScreenWithClipboardSinkCopiesAndReturnsToIdle() async throws {
+        let pb = FakePasteboard()
+        let c = makeController(pasteboard: pb)
+        c.start(mode: .fullScreen, sink: .toClipboard)
+
+        try await c.commitFullScreen(displayID: 1)
+
+        #expect(pb.writtenImages.count == 1)
+        #expect(c.session.state == .idle)
+    }
+
     @Test("cancel() returns the session to idle")
     func cancelReturnsToIdle() {
         let c = makeController()

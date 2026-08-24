@@ -10,4 +10,8 @@ struct Capturer: Sendable {
     func captureArea(_ rect: CGRect, displayID: CGDirectDisplayID) async throws -> CGImage {
         try await manager.capture(.area(rect: rect, displayID: displayID))
     }
+
+    func captureFullScreen(displayID: CGDirectDisplayID) async throws -> CGImage {
+        try await manager.capture(.fullScreen(displayID: displayID))
+    }
 }

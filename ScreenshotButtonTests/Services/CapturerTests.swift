@@ -27,4 +27,14 @@ struct CapturerTests {
         let target = await fake.lastTarget
         #expect(target == .area(rect: rect, displayID: 99))
     }
+
+    @Test("Forwards a full-screen target to the manager", .timeLimit(.minutes(1)))
+    func capturerForwardsFullScreenTarget() async throws {
+        let fake = FakeScreenshotManager()
+        let capturer = Capturer(manager: fake)
+
+        _ = try await capturer.captureFullScreen(displayID: 42)
+        let target = await fake.lastTarget
+        #expect(target == .fullScreen(displayID: 42))
+    }
 }

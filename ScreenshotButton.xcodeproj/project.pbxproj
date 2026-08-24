@@ -38,6 +38,7 @@
 		530B212AC4B20C1D73B782CD /* SystemPreviewOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7E93FE8B878880901826758 /* SystemPreviewOpener.swift */; };
 		5481B89C6AB931BB06C6CB42 /* FakePreviewOpener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 156E9DCD907DF6C012B05817 /* FakePreviewOpener.swift */; };
 		573FAFC636BE452021FED640 /* ScreenshotFilename.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA661C33265A54F076D5E5E5 /* ScreenshotFilename.swift */; };
+		5CC4A04657B10B4FA0A2F58D /* RunContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8419C8515045DB26666F4A5D /* RunContext.swift */; };
 		5ED2A22225952E2AA88C84C5 /* AreaGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E0623479B701CF274D804BE /* AreaGeometry.swift */; };
 		5EEAA1630C766446331AA63A /* SCScreenshotManagerAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65CDC0A2CB0EF5BA358A922C /* SCScreenshotManagerAdapter.swift */; };
 		6004BF5CB6A43FF3CF659571 /* ScreenshotManaging.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FF584D9CAC2F835F6D1B7ED /* ScreenshotManaging.swift */; };
@@ -49,6 +50,7 @@
 		76B019FA97AE576614C6135C /* FileSinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35D2FD41EA5FA340276E90B0 /* FileSinkTests.swift */; };
 		7733DE180BE85CC923AC4014 /* SaveFolderStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47C9B7344901B03F01DC1A7B /* SaveFolderStore.swift */; };
 		78A76B9C670FF73FF346FC0A /* WindowEnumerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4D3E832F52B33D9505F25E3 /* WindowEnumerator.swift */; };
+		7CE128DA2FC88918B760EE76 /* RunContextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B93AC5D95FDD724C38074C7D /* RunContextTests.swift */; };
 		7D167F83C328EC2798221358 /* FakeScreenshotManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B5A2C8A51D99C29510F0839 /* FakeScreenshotManager.swift */; };
 		8520F7CABC3B57C0CEF388ED /* ScreenCoordinates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 543F801D680D386BAB5ECF22 /* ScreenCoordinates.swift */; };
 		8CEAEB1D39769F238A6016DC /* Notifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE35091118D1BA5658EB4541 /* Notifier.swift */; };
@@ -150,6 +152,7 @@
 		7E555FA3FC9F9A99F4F31FC3 /* Tags.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tags.swift; sourceTree = "<group>"; };
 		83AD59AC1464CFA7435F95A3 /* HotkeyAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyAction.swift; sourceTree = "<group>"; };
 		83D5C7D7713FE2DDA99D5BEA /* FileSink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSink.swift; sourceTree = "<group>"; };
+		8419C8515045DB26666F4A5D /* RunContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunContext.swift; sourceTree = "<group>"; };
 		85753258F85049457BE80375 /* AutolaunchHandlerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutolaunchHandlerTests.swift; sourceTree = "<group>"; };
 		8899B8BA792FD2D3EA0BE9AE /* Notifying.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifying.swift; sourceTree = "<group>"; };
 		88D756A09656BD53D1E122FD /* OverlayManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayManager.swift; sourceTree = "<group>"; };
@@ -169,6 +172,7 @@
 		AC478E757F39AA824EEBEFCC /* HotkeyBinding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyBinding.swift; sourceTree = "<group>"; };
 		AE5D5403C4FE0073AF05E814 /* SMAppServiceAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SMAppServiceAPI.swift; sourceTree = "<group>"; };
 		B7E3BD871ACC45D861B1AA7E /* PasteboardWriting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteboardWriting.swift; sourceTree = "<group>"; };
+		B93AC5D95FDD724C38074C7D /* RunContextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunContextTests.swift; sourceTree = "<group>"; };
 		BE4351E24A4B4DD84CFE00E4 /* FakeNotifying.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeNotifying.swift; sourceTree = "<group>"; };
 		C1C5C2FFB71C997997336FFC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		CA661C33265A54F076D5E5E5 /* ScreenshotFilename.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotFilename.swift; sourceTree = "<group>"; };
@@ -254,6 +258,7 @@
 				83AD59AC1464CFA7435F95A3 /* HotkeyAction.swift */,
 				AC478E757F39AA824EEBEFCC /* HotkeyBinding.swift */,
 				E125C6389B041CBEDA68B75C /* PixelSizing.swift */,
+				8419C8515045DB26666F4A5D /* RunContext.swift */,
 				543F801D680D386BAB5ECF22 /* ScreenCoordinates.swift */,
 				CA661C33265A54F076D5E5E5 /* ScreenshotFilename.swift */,
 				F9D3D2D56BEE57CFC38739A0 /* SinkKind.swift */,
@@ -379,6 +384,7 @@
 				50B7C20D27EBBAAF1E8D0D75 /* HotkeyActionTests.swift */,
 				8E01357AEA7B9F58E7C5307A /* HotkeyBindingTests.swift */,
 				34AEA894DB5AD5E5B913627E /* PixelSizingTests.swift */,
+				B93AC5D95FDD724C38074C7D /* RunContextTests.swift */,
 				340368A8E524522CBF1780C7 /* ScreenCoordinatesTests.swift */,
 				D46FAC2ECE3DB6E29580FBF3 /* ScreenshotFilenameTests.swift */,
 			);
@@ -566,6 +572,7 @@
 				D35A01F03C04A54FCEAFA49B /* PasteboardWriting.swift in Sources */,
 				C2D1DF8D6AA4E0A36BB973B0 /* PixelSizing.swift in Sources */,
 				C27A0BDFA2A20D54AF481997 /* PreviewOpening.swift in Sources */,
+				5CC4A04657B10B4FA0A2F58D /* RunContext.swift in Sources */,
 				5EEAA1630C766446331AA63A /* SCScreenshotManagerAdapter.swift in Sources */,
 				46E48B8DC89AC9D3F26BB1F6 /* SCShareableContentProviding.swift in Sources */,
 				9DB3F3E894C254C0DEF82057 /* SMAppServiceAPI.swift in Sources */,
@@ -621,6 +628,7 @@
 				B774B2A88ECBDF1A3FB76F84 /* OverlayViewTests.swift in Sources */,
 				D374FD2B99ACDC1CE43C3159 /* PNGEncoderTests.swift in Sources */,
 				BD871258A796ACE483318652 /* PixelSizingTests.swift in Sources */,
+				7CE128DA2FC88918B760EE76 /* RunContextTests.swift in Sources */,
 				A66B57ACA0F73932929B9218 /* SCShareableContentProvidingTests.swift in Sources */,
 				C538CE3D7649A8E7ED231426 /* SaveFolderStoreTests.swift in Sources */,
 				06D753EA1F96E85947657D1D /* SaveFolderViewModelTests.swift in Sources */,

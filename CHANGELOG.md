@@ -6,7 +6,11 @@ All notable user-facing changes to ScreenshotButton are documented here.
 
 ### Added
 
+- **Full-screen capture.** A third capture mode joins Window and Area: "Full Screen to Preview", "Full Screen to Clipboard", and "Full Screen to Folder" capture an entire display. Overlays appear on every screen; click the one you want. On a multi-display Mac this is how you pick which screen gets captured. Available to the global hotkey too, via Settings → Capture Hotkey → Action.
+
 ### Changed
+
+- **Space now cycles three modes** mid-capture — Window → Area → Full Screen → Window — rather than swapping between two.
 
 ### Fixed
 

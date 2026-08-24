@@ -25,9 +25,14 @@ final class CaptureSession {
         self.state = .capturing
     }
 
+    /// Space cycles through the modes in menu order: window → area → full screen.
     func toggle() {
         guard state == .capturing else { return }
-        mode = (mode == .window) ? .area : .window
+        switch mode {
+        case .window: mode = .area
+        case .area: mode = .fullScreen
+        case .fullScreen: mode = .window
+        }
         hoveredWindow = nil
     }
 

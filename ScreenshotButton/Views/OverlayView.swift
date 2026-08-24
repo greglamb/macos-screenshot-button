@@ -45,8 +45,13 @@ final class OverlayView: NSView {
     override func mouseDown(with event: NSEvent) {
         dragStart = screenPoint(for: event)
         dragEnd = dragStart
-        if manager?.mode == .window {
+        switch manager?.mode {
+        case .window:
             manager?.didClickWindow(at: screenPoint(for: event), on: self)
+        case .fullScreen:
+            manager?.didClickFullScreen(on: self)
+        case .area, nil:
+            break
         }
         setNeedsDisplay(bounds)
     }
@@ -95,6 +100,13 @@ final class OverlayView: NSView {
                 path.lineWidth = 2
                 path.stroke()
             }
+        case .fullScreen:
+            let path = NSBezierPath(rect: bounds)
+            NSColor.controlAccentColor.withAlphaComponent(0.15).setFill()
+            path.fill()
+            NSColor.controlAccentColor.setStroke()
+            path.lineWidth = 4
+            path.stroke()
         case .area:
             if let start = dragStart, let end = dragEnd {
                 let rect = AreaGeometry.rectangle(from: start, to: end)

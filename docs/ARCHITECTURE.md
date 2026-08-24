@@ -2,7 +2,7 @@
 
 ## Overview
 
-**macos-screenshot-button** is a macOS utility (Swift/SwiftUI) for capturing windows or drawn regions to a PNG file (opened in Preview), saved straight to a chosen folder, or the system clipboard.
+**macos-screenshot-button** is a macOS utility (Swift/SwiftUI) for capturing a window, a drawn region, or a whole display to a PNG file (opened in Preview), saved straight to a chosen folder, or the system clipboard.
 
 - Platform: macOS 14+ (Sonoma)
 - Language: Swift 6 (strict concurrency)
@@ -26,7 +26,8 @@ This installs XcodeGen and `xcode-build-server` via Homebrew if missing, regener
 ```
 ScreenshotButton/
 ├── Core/              value types: CaptureMode, SinkKind, CapturedWindow, AreaGeometry,
-│                      HitTesting, ScreenCoordinates, HotkeyAction, ScreenshotFilename
+│                      HitTesting, ScreenCoordinates, HotkeyAction, ScreenshotFilename,
+│                      RunContext
 ├── Services/          protocol-wrapped Apple APIs (paired files: FooProtocol.swift +
 │                      SystemFoo.swift): WindowEnumerator, Capturer, FileSink, ClipboardSink,
 │                      LaunchAtLogin, TempCleanup, Notifier, PNGEncoder, HotkeyMonitor,
@@ -61,9 +62,9 @@ None. The app uses only system frameworks: SwiftUI, AppKit, ScreenCaptureKit, Se
 Menu click  →  OverlayManager.begin(mode:sink:)
             →  CaptureController.start(mode:sink:)  (CaptureSession → .capturing)
             →  Per-screen NSPanel overlays presented
-            →  User clicks window OR drags rectangle
-            →  OverlayManager.didClickWindow / didCompleteArea
-            →  CaptureController.commitWindow / commitArea
+            →  User clicks a window, drags a rectangle, OR clicks a display
+            →  OverlayManager.didClickWindow / didCompleteArea / didClickFullScreen
+            →  CaptureController.commitWindow / commitArea / commitFullScreen
                  (CaptureSession → .delivering)
             →  Capturer.capture(target)  →  CGImage
             →  Sink:

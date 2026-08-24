@@ -29,13 +29,15 @@ struct CaptureSessionTests {
         #expect(s.sink == .toPreview)
     }
 
-    @Test("toggle() swaps mode and clears hover")
-    func toggleSwapsModeAndClearsHover() {
+    @Test("toggle() cycles window -> area -> full screen and clears hover")
+    func toggleCyclesModesAndClearsHover() {
         s.start(mode: .window, sink: .toPreview)
         s.hover(CapturedWindow(id: 1, frame: .zero, title: nil, ownerName: nil))
         s.toggle()
         #expect(s.mode == .area)
         #expect(s.hoveredWindow == nil)
+        s.toggle()
+        #expect(s.mode == .fullScreen)
         s.toggle()
         #expect(s.mode == .window)
     }

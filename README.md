@@ -1,6 +1,6 @@
 # ScreenshotButton
 
-A macOS menu bar app for capturing windows or drawn regions to a PNG file (opened in Preview) or directly to the clipboard.
+A macOS menu bar app for capturing windows, drawn regions, or a whole display to a PNG file (opened in Preview) or directly to the clipboard.
 
 ## Install
 
@@ -28,9 +28,9 @@ Download the latest `.dmg` from [Releases](https://github.com/greglamb/macos-scr
 ## Use
 
 1. Click the viewfinder icon in the menu bar.
-2. Choose a capture action: **Window/Area to Preview**, **Window/Area to Clipboard**, or **Window/Area to Folder**.
-3. In window mode, hover a window and click. In area mode, drag a rectangle.
-4. Press **Space** to swap mode mid-capture. Press **Esc** to cancel.
+2. Choose a capture action: **Window/Area/Full Screen to Preview**, **… to Clipboard**, or **… to Folder**.
+3. In window mode, hover a window and click. In area mode, drag a rectangle. In full-screen mode, click the display you want.
+4. Press **Space** to cycle modes mid-capture (window → area → full screen). Press **Esc** to cancel.
 
 Preview captures open in the Preview app. Clipboard captures paste into any app that accepts images. Folder captures save a timestamped PNG into your chosen folder (Settings → Saving; defaults to Pictures) and confirm with a notification.
 

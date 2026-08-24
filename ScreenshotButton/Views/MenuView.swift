@@ -22,12 +22,15 @@ struct MenuView: View {
     var body: some View {
         captureButton(HotkeyAction(mode: .window, sink: .toPreview))
         captureButton(HotkeyAction(mode: .area, sink: .toPreview))
+        captureButton(HotkeyAction(mode: .fullScreen, sink: .toPreview))
         Divider()
         captureButton(HotkeyAction(mode: .window, sink: .toClipboard))
         captureButton(HotkeyAction(mode: .area, sink: .toClipboard))
+        captureButton(HotkeyAction(mode: .fullScreen, sink: .toClipboard))
         Divider()
         captureButton(HotkeyAction(mode: .window, sink: .toFolder))
         captureButton(HotkeyAction(mode: .area, sink: .toFolder))
+        captureButton(HotkeyAction(mode: .fullScreen, sink: .toFolder))
         Divider()
         Toggle("Launch at Login", isOn: $launchAtLoginEnabled)
             .onChange(of: launchAtLoginEnabled) { _, newValue in
