@@ -106,12 +106,28 @@ jobs:
           APP_PATH="build/Build/Products/Release/ScreenshotButton.app"
           ditto -c -k --keepParent "$APP_PATH" ScreenshotButton.zip
 
-          SUBMISSION_ID=$(xcrun notarytool submit ScreenshotButton.zip \
+          # Capture submit output rather than piping it straight into python.
+          # notarytool writes plain-text errors (expired agreement, bad
+          # credentials) to stderr and prints no JSON; piping made those
+          # surface as a JSONDecodeError traceback that buried the real
+          # message.
+          if ! SUBMIT_OUTPUT=$(xcrun notarytool submit ScreenshotButton.zip \
             --apple-id "$APPLE_ID" \
             --password "$APP_SPECIFIC_PASSWORD" \
             --team-id "$APPLE_TEAM_ID" \
             --wait \
-            --output-format json | python3 -c "import sys,json; print(json.load(sys.stdin)['id'])")
+            --output-format json 2>&1); then
+            echo "::error::notarytool submit failed: $SUBMIT_OUTPUT"
+            exit 1
+          fi
+
+          SUBMISSION_ID=$(printf '%s' "$SUBMIT_OUTPUT" \
+            | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))" 2>/dev/null || true)
+
+          if [ -z "$SUBMISSION_ID" ]; then
+            echo "::error::notarytool submit returned no submission id: $SUBMIT_OUTPUT"
+            exit 1
+          fi
 
           STATUS=$(xcrun notarytool info "$SUBMISSION_ID" \
             --apple-id "$APPLE_ID" \
