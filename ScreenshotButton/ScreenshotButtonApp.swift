@@ -54,7 +54,13 @@ struct ScreenshotButtonApp: App {
                     let dir = URL(fileURLWithPath: NSTemporaryDirectory())
                         .appendingPathComponent(FileSink.folderName, isDirectory: true)
                     TempCleanup.prune(directory: dir, olderThan: 60 * 60 * 24)
-                    await hotkeySettings.start()
+                    // Skipped under test: applying the binding probes
+                    // Accessibility, and the freshly built test host is never
+                    // the binary the user granted, so macOS would prompt on
+                    // every `xcodebuild test`.
+                    if !RunContext.isRunningTests() {
+                        await hotkeySettings.start()
+                    }
                     _ = await auth
                 }
                 .onReceive(
