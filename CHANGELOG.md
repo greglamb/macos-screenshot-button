@@ -6,6 +6,16 @@ All notable user-facing changes to ScreenshotButton are documented here.
 
 ### Added
 
+### Changed
+
+### Fixed
+
+### Removed
+
+## [v0.0.10] - 2026-08-24
+
+### Added
+
 - **Any key combination as the global shortcut.** Settings → Capture Hotkey replaces the F1–F19 menu with a recorder: click **Record Shortcut**, press the combination you want (⇧⌘4, ⌃⌥C, F13 — anything), and it is bound. Esc cancels, Delete clears, and **Clear** unbinds. Function keys still work on their own; every other key needs at least one of ⌘⌥⌃⇧ so a global shortcut can't swallow ordinary typing. Existing saved F-key shortcuts carry over untouched.
 - **Full-screen capture.** A third capture mode joins Window and Area: "Full Screen to Preview", "Full Screen to Clipboard", and "Full Screen to Folder" capture an entire display. Overlays appear on every screen; click the one you want. On a multi-display Mac this is how you pick which screen gets captured. Available to the global hotkey too, via Settings → Capture Hotkey → Action.
 
