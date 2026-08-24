@@ -1,6 +1,6 @@
 cask "screenshotbutton" do
-  version "0.0.10"
-  sha256 "87bf6753945a0cd7a85ad1be58046bdbd4a8830d5b0972b0736ee3d522ee505e"
+  version "0.0.11"
+  sha256 "b958905e2cbcd95267072a80446c89c21607f74c0997b3dc48dc8faa4e694fe9"
 
   url "https://github.com/greglamb/macos-screenshot-button-app/releases/download/v#{version}/ScreenshotButton-#{version}.dmg"
   name "ScreenshotButton"
