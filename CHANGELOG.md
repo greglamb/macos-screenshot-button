@@ -10,6 +10,8 @@ All notable user-facing changes to ScreenshotButton are documented here.
 
 ### Fixed
 
+- **Full-screen capture highlighted every display at once.** On a multi-monitor Mac all screens lit up together, so the highlight said nothing about which one you were about to capture. Only the display under the pointer highlights now. Clicking always captured the right screen — this was the highlight alone.
+
 ### Removed
 
 ## [v0.0.10] - 2026-08-24

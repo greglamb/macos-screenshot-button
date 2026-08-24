@@ -101,6 +101,9 @@ final class OverlayView: NSView {
                 path.stroke()
             }
         case .fullScreen:
+            // Only the display under the pointer highlights; OverlayManager
+            // sets hoveredFrame on that one overlay and clears the rest.
+            guard hoveredFrame != nil else { break }
             let path = NSBezierPath(rect: bounds)
             NSColor.controlAccentColor.withAlphaComponent(0.15).setFill()
             path.fill()

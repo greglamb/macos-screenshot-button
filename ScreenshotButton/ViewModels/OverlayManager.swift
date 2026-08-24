@@ -62,15 +62,35 @@ final class OverlayManager {
             panel.makeKeyAndOrderFront(nil)
             return v
         }
+        refreshHover()
     }
 
     func didMove(to point: CGPoint, on view: OverlayView) {
-        guard mode == .window else {
+        switch mode {
+        case .window:
+            let topmost = HitTesting.topmost(at: point, in: windows)
+            views.forEach { $0.updateHoveredFrame(topmost?.frame) }
+        case .fullScreen:
+            // One overlay per display, so the display under the pointer is the
+            // one whose overlay reported the move. Highlighting every overlay
+            // would light up all monitors at once.
+            views.forEach { $0.updateHoveredFrame($0 === view ? $0.screen.frame : nil) }
+        case .area:
+            views.forEach { $0.updateHoveredFrame(nil) }
+        }
+    }
+
+    /// Recompute the highlight from where the pointer is right now. Mouse-moved
+    /// events only arrive on movement, so presenting the overlays and switching
+    /// mode with Space have to seed it themselves — otherwise nothing is
+    /// highlighted until the user jiggles the mouse.
+    private func refreshHover() {
+        let location = NSEvent.mouseLocation
+        guard let index = HitTesting.screenIndex(at: location, in: views.map(\.screen.frame)) else {
             views.forEach { $0.updateHoveredFrame(nil) }
             return
         }
-        let topmost = HitTesting.topmost(at: point, in: windows)
-        views.forEach { $0.updateHoveredFrame(topmost?.frame) }
+        didMove(to: location, on: views[index])
     }
 
     func didClickWindow(at point: CGPoint, on view: OverlayView) {
@@ -139,7 +159,7 @@ final class OverlayManager {
 
     func didPressSpace() {
         controller.session.toggle()
-        views.forEach { $0.updateHoveredFrame(nil) }
+        refreshHover()
         views.forEach { $0.setNeedsDisplay($0.bounds) }
     }
 
