@@ -60,19 +60,18 @@ final class HotkeyMonitor: HotkeyMonitoring {
             return .permissionDenied
         }
 
-        let keyCode = binding.keyCode
         let label = binding.label
         token = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self else { return }
-            // Reject only "real" user modifiers (Cmd, Opt, Ctrl, Shift).
-            // Fn is a keyboard-layer shift on default Apple keyboards
-            // (Fn+F12 is how the user produces F12 keyDown when F-keys are
-            // mapped to media); CapsLock, NumericPad, Help are not
-            // user-meaningful modifier intents for hotkeys. Allow all
-            // through.
-            let bannedMods: NSEvent.ModifierFlags = [.command, .option, .control, .shift]
-            guard event.keyCode == keyCode,
-                  event.modifierFlags.intersection(bannedMods).isEmpty else { return }
+            // HotkeyModifiers(eventFlags:) keeps only Cmd/Opt/Ctrl/Shift. Fn is
+            // a keyboard-layer shift on default Apple keyboards (Fn+F12 is how
+            // the user produces F12 keyDown when F-keys are mapped to media);
+            // CapsLock, NumericPad and Help are never a deliberate part of a
+            // shortcut. Matching is exact on what remains.
+            guard binding.matches(
+                keyCode: event.keyCode,
+                modifiers: HotkeyModifiers(eventFlags: event.modifierFlags)
+            ) else { return }
             // The closure is invoked off-main from NSEvent's machinery;
             // hop to @MainActor before calling onFire (Swift 6 strict
             // concurrency).

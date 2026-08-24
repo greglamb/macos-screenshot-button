@@ -7,14 +7,28 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section("Capture Hotkey") {
-                Picker("Hotkey", selection: bindingForPicker) {
-                    Text("None").tag(HotkeyBinding?.none)
-                    ForEach(HotkeyBinding.allFKeys, id: \.self) { key in
-                        Text(key.label).tag(HotkeyBinding?.some(key))
+                LabeledContent("Shortcut") {
+                    HStack {
+                        Button(recorderLabel) {
+                            if viewModel.isRecording {
+                                viewModel.cancelRecording()
+                            } else {
+                                viewModel.beginRecording()
+                            }
+                        }
+                        .accessibilityLabel("Capture hotkey")
+
+                        Button("Clear") { viewModel.setBinding(nil) }
+                            .disabled(viewModel.binding == nil || viewModel.isRecording)
+                            .accessibilityLabel("Clear capture hotkey")
                     }
                 }
-                .pickerStyle(.menu)
-                .accessibilityLabel("Capture hotkey")
+
+                if viewModel.isRecording {
+                    Text(viewModel.recordingHint ?? "Esc cancels. Delete clears the shortcut.")
+                        .font(.caption)
+                        .foregroundStyle(viewModel.recordingHint == nil ? .secondary : .primary)
+                }
 
                 Picker("Action", selection: actionBinding) {
                     ForEach(HotkeyAction.all, id: \.self) { action in
@@ -55,20 +69,24 @@ struct SettingsView: View {
             }
 
             Section {
-                Text(#"Tip: macOS may map F1–F12 to media keys. Hold Fn or enable F-keys-as-standard-keys in System Settings → Keyboard."#)
+                Text("The shortcut also reaches whatever app you are using, so pick a combination that app does not already take.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(#"Function keys work on their own. macOS may map F1–F12 to media keys — hold Fn, or turn on standard function keys in System Settings → Keyboard."#)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480, height: 340)
+        .frame(width: 480, height: 380)
+        // Settings can be dismissed mid-recording; leaving the local event
+        // monitor installed would keep swallowing key presses.
+        .onDisappear { viewModel.cancelRecording() }
     }
 
-    private var bindingForPicker: Binding<HotkeyBinding?> {
-        Binding(
-            get: { viewModel.binding },
-            set: { viewModel.setBinding($0) }
-        )
+    private var recorderLabel: String {
+        if viewModel.isRecording { return "Type a shortcut…" }
+        return viewModel.binding?.label ?? "Record Shortcut"
     }
 
     private var actionBinding: Binding<HotkeyAction> {

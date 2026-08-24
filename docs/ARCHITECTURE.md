@@ -27,11 +27,13 @@ This installs XcodeGen and `xcode-build-server` via Homebrew if missing, regener
 ScreenshotButton/
 ├── Core/              value types: CaptureMode, SinkKind, CapturedWindow, AreaGeometry,
 │                      HitTesting, ScreenCoordinates, HotkeyAction, ScreenshotFilename,
-│                      RunContext
+│                      RunContext, HotkeyBinding, HotkeyModifiers, KeyCodeNaming,
+│                      HotkeyRecording
 ├── Services/          protocol-wrapped Apple APIs (paired files: FooProtocol.swift +
 │                      SystemFoo.swift): WindowEnumerator, Capturer, FileSink, ClipboardSink,
 │                      LaunchAtLogin, TempCleanup, Notifier, PNGEncoder, HotkeyMonitor,
-│                      FolderSink, SaveFolderStore, HotkeyActionStore, FolderPicking (+SystemFolderPicker)
+│                      FolderSink, SaveFolderStore, HotkeyActionStore, FolderPicking (+SystemFolderPicker),
+│                      KeyEventCapturing (+SystemKeyEventCapture)
 ├── Session/           CaptureSession (state machine), CaptureController (coordinator)
 ├── Views/             SwiftUI views + AppKit view subclasses: MenuView, OverlayView, OverlayPanel, SettingsView
 ├── ViewModels/        @Observable coordinators + handlers: OverlayManager, AutolaunchToggleHandler, HotkeySettingsViewModel, SaveFolderViewModel
@@ -73,7 +75,8 @@ Menu click  →  OverlayManager.begin(mode:sink:)
                  .toFolder      → PNGEncoder → FileWriter (SaveFolderStore folder) → Notifier
             →  CaptureSession.finish() → .idle
 
-Hotkey press (F-key alone, no modifiers; delivered via global event monitor)
+Hotkey press (any key + modifier set recorded in Settings; function keys may be
+bare. Delivered via global event monitor, matched exactly on Cmd/Opt/Ctrl/Shift)
             →  NSEvent global monitor fires (HotkeyMonitor)
             →  onFire callback (configured in ScreenshotButtonApp.init)
             →  HotkeyActionStore.load() → OverlayManager.begin(mode:sink:)

@@ -18,6 +18,8 @@
 - Permission re-prompt UX is delivered via system notification; users with notifications disabled for ScreenshotButton will not see the prompt.
 - Real-device Screen Recording / TCC flow has not been smoke-tested in CI; manual verification is required pre-release.
 - **Live revocation of Accessibility permission is not detected.** macOS does not notify processes when a TCC permission is revoked while the app is running. The hotkey silently stops firing; the in-Settings banner only updates on the next binding change or app relaunch. A polling probe would be overkill for one hotkey.
+- **Shortcut labels assume a US keyboard layout.** `KeyCodeNaming` maps virtual key codes to names from a static table. Matching is by key code, so a recorded shortcut always fires on the physical key the user pressed whatever their layout — but on AZERTY/Dvorak the *label* in Settings names the US key at that position. Fixing it means `UCKeyTranslate` against the live `TISCopyCurrentKeyboardLayoutInputSource`.
+- **Modifier-only shortcuts are not supported** (e.g. double-tap ⌘). The recorder acts on key-down, and `flagsChanged` events carry no key. No demand for it yet.
 - **Cross-app hotkey collisions are not detected.** `NSEvent.addGlobalMonitorForEvents` is observe-only — if another app has bound the same key globally, both fire on the same keystroke. Documented constraint of the chosen API; would require Carbon `RegisterEventHotKey` to detect.
 - **App Sandbox not adopted.** If sandbox is later required (e.g. for App Store distribution), the hotkey feature relies on `AXIsProcessTrustedWithOptions` (Accessibility TCC); sandboxed apps cannot add themselves to the Accessibility list programmatically and would need an alternate approach.
 

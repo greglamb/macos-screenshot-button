@@ -12,19 +12,27 @@ final class HotkeySettingsViewModel {
     // itself) because the app's hotkey callback reads the same store at fire time.
     private(set) var action: HotkeyAction
 
+    /// True while the recorder is listening for the next key press.
+    private(set) var isRecording: Bool = false
+    /// Why the last press during recording was refused, if it was.
+    private(set) var recordingHint: String?
+
     private let monitor: any HotkeyMonitoring
     private let defaults: UserDefaults
     private let opener: any URLOpening
     private let notifier: any Notifying
+    private let keyCapture: any KeyEventCapturing
 
     init(monitor: any HotkeyMonitoring,
          defaults: UserDefaults,
          opener: any URLOpening,
-         notifier: any Notifying) {
+         notifier: any Notifying,
+         keyCapture: any KeyEventCapturing = SystemKeyEventCapture()) {
         self.monitor = monitor
         self.defaults = defaults
         self.opener = opener
         self.notifier = notifier
+        self.keyCapture = keyCapture
         self.binding = Self.load(from: defaults)
         self.action = HotkeyActionStore.load(from: defaults)
     }
@@ -41,6 +49,46 @@ final class HotkeySettingsViewModel {
             permissionDenied = true
             notifier.postPermissionDenied(kind: .accessibility)
         }
+    }
+
+    // MARK: - Recording
+
+    /// Start listening for the next key press and bind whatever it turns out to
+    /// be. Esc leaves the current binding alone; Delete clears it.
+    func beginRecording() {
+        guard !isRecording else { return }
+        isRecording = true
+        recordingHint = nil
+        keyCapture.start { [weak self] keyCode, modifiers in
+            self?.handleRecorded(keyCode: keyCode, modifiers: modifiers)
+        }
+    }
+
+    func cancelRecording() {
+        guard isRecording else { return }
+        endRecording()
+    }
+
+    private func handleRecorded(keyCode: UInt16, modifiers: HotkeyModifiers) {
+        switch HotkeyRecording.outcome(keyCode: keyCode, modifiers: modifiers) {
+        case .captured(let new):
+            endRecording()
+            setBinding(new)
+        case .cancelled:
+            endRecording()
+        case .cleared:
+            endRecording()
+            setBinding(nil)
+        case .needsModifier:
+            // Keep listening — the user has not chosen anything valid yet.
+            recordingHint = "Hold ⌘, ⌥, ⌃, or ⇧ with that key, or pick a function key."
+        }
+    }
+
+    private func endRecording() {
+        keyCapture.stop()
+        isRecording = false
+        recordingHint = nil
     }
 
     /// The action picker never touches the monitor — which key fires is a

@@ -32,6 +32,8 @@ Download the latest `.dmg` from [Releases](https://github.com/greglamb/macos-scr
 3. In window mode, hover a window and click. In area mode, drag a rectangle. In full-screen mode, click the display you want.
 4. Press **Space** to cycle modes mid-capture (window → area → full screen). Press **Esc** to cancel.
 
+Set a global shortcut in Settings → Capture Hotkey: click **Record Shortcut** and press the combination you want. Esc cancels, Delete clears it. Function keys work on their own; anything else needs ⌘, ⌥, ⌃, or ⇧. The **Action** picker chooses which of the nine capture actions the shortcut runs. Global shortcuts need Accessibility permission (System Settings → Privacy & Security → Accessibility).
+
 Preview captures open in the Preview app. Clipboard captures paste into any app that accepts images. Folder captures save a timestamped PNG into your chosen folder (Settings → Saving; defaults to Pictures) and confirm with a notification.
 
 ## Requirements

@@ -1,48 +1,44 @@
-import Carbon.HIToolbox
 import Foundation
 
+/// A global shortcut: one physical key plus the modifiers that must be held.
+///
+/// Matching is by key code, so the shortcut follows the physical key across
+/// keyboard layouts. An empty `modifiers` set means the key fires bare, which
+/// `HotkeyRecording` only allows for function keys.
 struct HotkeyBinding: Sendable, Hashable, Codable {
     let keyCode: UInt16
+    let modifiers: HotkeyModifiers
 
-    var label: String {
-        // F1..F19 → derive number from the kVK_F* constants.
-        for n in 1...19 {
-            if keyCode == HotkeyBinding.keyCode(forFKeyNumber: n) { return "F\(n)" }
-        }
-        return "?"
+    init(keyCode: UInt16, modifiers: HotkeyModifiers) {
+        self.keyCode = keyCode
+        self.modifiers = modifiers
     }
 
     init?(fKeyNumber: Int) {
-        guard (1...19).contains(fKeyNumber),
-              let code = HotkeyBinding.keyCode(forFKeyNumber: fKeyNumber)
-        else { return nil }
-        self.keyCode = code
+        guard let code = KeyCodeNaming.functionKeyCode(number: fKeyNumber) else { return nil }
+        self.init(keyCode: code, modifiers: [])
     }
 
-    static let allFKeys: [HotkeyBinding] = (1...19).compactMap(HotkeyBinding.init(fKeyNumber:))
+    var label: String { modifiers.symbols + KeyCodeNaming.name(for: keyCode) }
 
-    private static func keyCode(forFKeyNumber n: Int) -> UInt16? {
-        switch n {
-        case 1:  return UInt16(kVK_F1)
-        case 2:  return UInt16(kVK_F2)
-        case 3:  return UInt16(kVK_F3)
-        case 4:  return UInt16(kVK_F4)
-        case 5:  return UInt16(kVK_F5)
-        case 6:  return UInt16(kVK_F6)
-        case 7:  return UInt16(kVK_F7)
-        case 8:  return UInt16(kVK_F8)
-        case 9:  return UInt16(kVK_F9)
-        case 10: return UInt16(kVK_F10)
-        case 11: return UInt16(kVK_F11)
-        case 12: return UInt16(kVK_F12)
-        case 13: return UInt16(kVK_F13)
-        case 14: return UInt16(kVK_F14)
-        case 15: return UInt16(kVK_F15)
-        case 16: return UInt16(kVK_F16)
-        case 17: return UInt16(kVK_F17)
-        case 18: return UInt16(kVK_F18)
-        case 19: return UInt16(kVK_F19)
-        default: return nil
-        }
+    /// Exact match, both ways: every required modifier must be down and no
+    /// other one may be. Without the second half, a binding on F5 would also
+    /// fire on ⌘F5, stealing another app's shortcut.
+    func matches(keyCode: UInt16, modifiers: HotkeyModifiers) -> Bool {
+        self.keyCode == keyCode && self.modifiers == modifiers
+    }
+
+    // Hand-written so bindings persisted before modifiers existed still decode
+    // (they are bare `{"keyCode": N}`) instead of throwing and silently
+    // unbinding the user's hotkey on upgrade.
+    private enum CodingKeys: String, CodingKey {
+        case keyCode
+        case modifiers
+    }
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        keyCode = try container.decode(UInt16.self, forKey: .keyCode)
+        modifiers = try container.decodeIfPresent(HotkeyModifiers.self, forKey: .modifiers) ?? []
     }
 }
