@@ -35,7 +35,7 @@ ScreenshotButton/
 │                      FolderSink, SaveFolderStore, HotkeyActionStore, FolderPicking (+SystemFolderPicker),
 │                      KeyEventCapturing (+SystemKeyEventCapture), KeyEventTap, FreezeScreenStore
 ├── Session/           CaptureSession (state machine), CaptureController (coordinator)
-├── Views/             SwiftUI views + AppKit view subclasses: MenuView, OverlayView, OverlayPanel, FrozenBackdropView, SettingsView
+├── Views/             SwiftUI views + AppKit view subclasses: MenuView, OverlayView, OverlayPanel, FrozenBackdropView, SettingsView, SettingsWindow
 ├── ViewModels/        @Observable coordinators + handlers: OverlayManager, AutolaunchToggleHandler, HotkeySettingsViewModel, SaveFolderViewModel
 ├── Info.plist         generated from Project.yml
 └── ScreenshotButtonApp.swift   @main entry point

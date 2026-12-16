@@ -72,20 +72,13 @@ struct ScreenshotButtonApp: App {
                     // window closes. MenuView sets policy to .regular when
                     // "Settings…" is tapped so the window can surface above
                     // other apps; revert here when Settings is dismissed.
-                    // Filter: any non-OverlayPanel window with a content
-                    // view controller is the SwiftUI Settings window
-                    // (overlay panels are NSPanel; their contentView is
-                    // set, not contentViewController). onReceive's closure
-                    // is delivered on the main actor by SwiftUI; this
+                    // onReceive's closure is delivered on the main actor by SwiftUI; this
                     // avoids the Swift 6 strict-concurrency Sendable issue
                     // with NotificationCenter.notifications(named:) async
                     // sequence (Notification? is non-Sendable in CI's
                     // Swift toolchain, even though notification.object
                     // access is safe on main).
-                    guard let win = note.object as? NSWindow,
-                          !(win is OverlayPanel),
-                          win.contentViewController != nil
-                    else { return }
+                    guard let win = note.object as? NSWindow, win.isSettingsWindow else { return }
                     Logger(subsystem: "dev.greglamb.ScreenshotButton", category: "menu")
                         .info("Settings closed; reverting activation policy to .accessory")
                     NSApp.setActivationPolicy(.accessory)

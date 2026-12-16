@@ -14,6 +14,7 @@ All notable user-facing changes to ScreenshotButton are documented here.
 
 ### Fixed
 
+- **Settings window dropped behind other windows after a menu or the folder picker closed.** Choosing an action no longer sends it away, so you can change several settings in a row.
 - **Wrong display with the pointer at the very top of the screen.** The highlight could be missing, or appear on the display above, when a capture started with the pointer on the top row of pixels.
 - **Homebrew deprecation warning.** The cask now states its macOS requirement in the current form, so `brew` no longer warns about `depends_on macos:`. Sonoma or newer is still the requirement.
 
