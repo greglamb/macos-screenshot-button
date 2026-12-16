@@ -7,7 +7,7 @@ cask "screenshotbutton" do
   desc "Menu bar app for window, area, and full-screen shots to Preview, a folder, or the clipboard"
   homepage "https://github.com/greglamb/macos-screenshot-button-app"
 
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "ScreenshotButton.app"
 

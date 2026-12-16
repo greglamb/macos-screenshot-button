@@ -10,6 +10,8 @@ All notable user-facing changes to ScreenshotButton are documented here.
 
 ### Fixed
 
+- **Homebrew deprecation warning.** The cask now states its macOS requirement in the current form, so `brew` no longer warns about `depends_on macos:`. Sonoma or newer is still the requirement.
+
 ### Removed
 
 ## [v0.0.11] - 2026-08-24
