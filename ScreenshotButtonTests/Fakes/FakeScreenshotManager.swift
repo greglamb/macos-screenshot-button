@@ -4,6 +4,7 @@ import CoreGraphics
 
 actor FakeScreenshotManager: ScreenshotManaging {
     var lastTarget: CaptureTarget?
+    var captureCount = 0
     var result: Result<CGImage, Error>?
 
     func setResult(_ result: Result<CGImage, Error>) {
@@ -12,6 +13,7 @@ actor FakeScreenshotManager: ScreenshotManaging {
 
     func capture(_ target: CaptureTarget) async throws -> CGImage {
         lastTarget = target
+        captureCount += 1
         if let result { return try result.get() }
         return Self.makeDummy()
     }

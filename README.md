@@ -34,6 +34,8 @@ Download the latest `.dmg` from [Releases](https://github.com/greglamb/macos-scr
 
 Set a global shortcut in Settings → Capture Hotkey: click **Record Shortcut** and press the combination you want. Esc cancels, Delete clears it. Function keys work on their own; anything else needs ⌘, ⌥, ⌃, or ⇧. The **Action** picker chooses which of the nine capture actions the shortcut runs. Global shortcuts need Accessibility permission (System Settings → Privacy & Security → Accessibility).
 
+To capture an open menu, turn on **Freeze Screen** in the same section. The shortcut then takes a still picture of the display under the pointer, and you pick from that picture. That display looks paused until you capture or press **Esc**; other displays stay live.
+
 Preview captures open in the Preview app. Clipboard captures paste into any app that accepts images. Folder captures save a timestamped PNG into your chosen folder (Settings → Saving; defaults to Pictures) and confirm with a notification.
 
 ## Requirements

@@ -28,14 +28,14 @@ ScreenshotButton/
 ├── Core/              value types: CaptureMode, SinkKind, CapturedWindow, AreaGeometry,
 │                      HitTesting, ScreenCoordinates, HotkeyAction, ScreenshotFilename,
 │                      RunContext, HotkeyBinding, HotkeyModifiers, KeyCodeNaming,
-│                      HotkeyRecording
+│                      HotkeyRecording, FrozenScreen, OpenMenu
 ├── Services/          protocol-wrapped Apple APIs (paired files: FooProtocol.swift +
 │                      SystemFoo.swift): WindowEnumerator, Capturer, FileSink, ClipboardSink,
 │                      LaunchAtLogin, TempCleanup, Notifier, PNGEncoder, HotkeyMonitor,
 │                      FolderSink, SaveFolderStore, HotkeyActionStore, FolderPicking (+SystemFolderPicker),
-│                      KeyEventCapturing (+SystemKeyEventCapture)
+│                      KeyEventCapturing (+SystemKeyEventCapture), KeyEventTap, FreezeScreenStore
 ├── Session/           CaptureSession (state machine), CaptureController (coordinator)
-├── Views/             SwiftUI views + AppKit view subclasses: MenuView, OverlayView, OverlayPanel, SettingsView
+├── Views/             SwiftUI views + AppKit view subclasses: MenuView, OverlayView, OverlayPanel, FrozenBackdropView, SettingsView
 ├── ViewModels/        @Observable coordinators + handlers: OverlayManager, AutolaunchToggleHandler, HotkeySettingsViewModel, SaveFolderViewModel
 ├── Info.plist         generated from Project.yml
 └── ScreenshotButtonApp.swift   @main entry point
@@ -45,7 +45,7 @@ ScreenshotButtonTests/
 ├── Services/          service tests with injected fakes
 ├── Session/           state-machine and coordinator tests
 ├── UI/                AutolaunchHandlerTests (ViewModel tests mirror ViewModels/)
-├── ViewModels/        HotkeySettingsViewModelTests, SaveFolderViewModelTests
+├── ViewModels/        HotkeySettingsViewModelTests, SaveFolderViewModelTests, OverlayManagerTests
 ├── Fakes/             FakeSCShareableContent, FakeScreenshotManager (actor),
 │                      FakeFileWriter, FakePreviewOpener, FakePasteboard, FakeSMAppServiceAPI,
 │                      FakeURLOpener, FakeNotifying, FakeFolderPicker
@@ -81,6 +81,14 @@ bare. Delivered via global event monitor, matched exactly on Cmd/Opt/Ctrl/Shift)
             →  onFire callback (configured in ScreenshotButtonApp.init)
             →  HotkeyActionStore.load() → OverlayManager.begin(mode:sink:)
             →  (same downstream flow as menu click)
+
+Hotkey press with Freeze Screen on
+            →  KeyEventTap consumes the key, so it cannot close an open menu
+            →  OverlayManager notes the open menus, then pictures the display
+                 under the pointer, before any overlay appears
+            →  One overlay shows the picture; other displays stay live
+            →  FrozenScreen.picture(of:) cuts the chosen region
+            →  CaptureController.commitPicture → Sink
 ```
 
 ## Design and plan documents

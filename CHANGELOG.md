@@ -6,10 +6,15 @@ All notable user-facing changes to ScreenshotButton are documented here.
 
 ### Added
 
+- **Freeze Screen, for capturing open menus.** Settings → Capture Hotkey → **Freeze Screen** makes the shortcut take a still picture of the display under the pointer first, then lets you pick a window, an area, or the whole display from that picture. Menus and drop-downs that would close are still in the capture, and a window capture includes the window's open menus. Other displays stay live. Off by default; captures started from the menu bar icon are always live.
+
 ### Changed
+
+- While Freeze Screen is on, the shortcut no longer reaches the app you are using.
 
 ### Fixed
 
+- **Wrong display with the pointer at the very top of the screen.** The highlight could be missing, or appear on the display above, when a capture started with the pointer on the top row of pixels.
 - **Homebrew deprecation warning.** The cask now states its macOS requirement in the current form, so `brew` no longer warns about `depends_on macos:`. Sonoma or newer is still the requirement.
 
 ### Removed

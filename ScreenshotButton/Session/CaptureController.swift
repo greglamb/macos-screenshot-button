@@ -42,6 +42,10 @@ final class CaptureController {
         try await enumerator.shareableContent()
     }
 
+    func openMenus() -> [OpenMenu] {
+        enumerator.openMenus()
+    }
+
     func commitWindow(_ window: CapturedWindow) async throws {
         session.commit()
         defer { session.finish() }
@@ -63,6 +67,13 @@ final class CaptureController {
         try await deliver(image, sink: session.sink)
     }
 
+    /// Delivers a picture that is already taken: a cut of a frozen screen.
+    func commitPicture(_ image: CGImage) async throws {
+        session.commit()
+        defer { session.finish() }
+        try await deliver(image, sink: session.sink)
+    }
+
     private func deliver(_ image: CGImage, sink: SinkKind) async throws {
         switch sink {
         case .toPreview:
@@ -80,8 +91,31 @@ extension CaptureController {
         notifier: any Notifying,
         onPermissionDenied: @MainActor () -> Void
     ) async -> [CapturedWindow]? {
+        await orHandle(notifier: notifier, onPermissionDenied: onPermissionDenied) {
+            try await enumerateWindows()
+        }
+    }
+
+    /// The still picture a frozen capture works on.
+    func pictureOrHandle(
+        displayID: CGDirectDisplayID,
+        notifier: any Notifying,
+        onPermissionDenied: @MainActor () -> Void
+    ) async -> CGImage? {
+        await orHandle(notifier: notifier, onPermissionDenied: onPermissionDenied) {
+            try await capturer.captureFullScreen(displayID: displayID)
+        }
+    }
+
+    private func orHandle<Value: Sendable>(
+        notifier: any Notifying,
+        onPermissionDenied: @MainActor () -> Void,
+        _ operation: @MainActor () async throws -> Value
+    ) async -> Value? {
         do {
-            return try await enumerateWindows()
+            return try await operation()
+        } catch is CancellationError {
+            return nil
         } catch let error as SCStreamError where error.code == .userDeclined {
             onPermissionDenied()
             return nil

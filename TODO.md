@@ -19,6 +19,9 @@
 - Real-device Screen Recording / TCC flow has not been smoke-tested in CI; manual verification is required pre-release.
 - **Live revocation of Accessibility permission is not detected.** macOS does not notify processes when a TCC permission is revoked while the app is running. The hotkey silently stops firing; the in-Settings banner only updates on the next binding change or app relaunch. A polling probe would be overkill for one hotkey.
 - **Shortcut labels assume a US keyboard layout.** `KeyCodeNaming` maps virtual key codes to names from a static table. Matching is by key code, so a recorded shortcut always fires on the physical key the user pressed whatever their layout — but on AZERTY/Dvorak the *label* in Settings names the US key at that position. Fixing it means `UCKeyTranslate` against the live `TISCopyCurrentKeyboardLayoutInputSource`.
+- **Freeze Screen window captures grow only for real menus.** `WindowEnumerator.menus(in:)` takes windows at the pop-up menu level. Popovers, autocomplete lists and menus that a web page draws itself are in the capture only where they overlap the window's frame. An area capture always includes them.
+- **Freeze Screen pictures one display.** A window that spans two displays is cut at the edge of the frozen one.
+- **`KeyEventTap` has no automated test.** A tap needs Accessibility, which the test host does not have. Check it by hand: with Freeze Screen on, the shortcut must not reach the app in front.
 - **Modifier-only shortcuts are not supported** (e.g. double-tap ⌘). The recorder acts on key-down, and `flagsChanged` events carry no key. No demand for it yet.
 - **Cross-app hotkey collisions are not detected.** `NSEvent.addGlobalMonitorForEvents` is observe-only — if another app has bound the same key globally, both fire on the same keystroke. Documented constraint of the chosen API; would require Carbon `RegisterEventHotKey` to detect.
 - **App Sandbox not adopted.** If sandbox is later required (e.g. for App Store distribution), the hotkey feature relies on `AXIsProcessTrustedWithOptions` (Accessibility TCC); sandboxed apps cannot add themselves to the Accessibility list programmatically and would need an alternate approach.
@@ -82,7 +85,7 @@ Full history preserved in git on the `fix/capture-bugs` branch (commits from 202
 
 ## Deferred from final code review (open for v1.1)
 
-- **Integration test for `OverlayManager`** — the most complex file in the repo (Tasks, cancellation, post-`await` state re-check) currently has zero direct tests. Coverage at the coordinator/UI seam is the highest-leverage gap.
+- **Integration test for `OverlayManager`** — `OverlayManagerTests` covers the start of a live capture and the frozen flow end to end. Live delivery, its error paths and cancellation during delivery still have no direct tests.
 - **Re-entry handling in `OverlayManager.begin`** — currently a silent no-op when a session is already in flight. Consider dismissing the in-flight session first, or surfacing a console log.
 - **Tighter window-picker filtering** — the current `SCShareableContent` filter excludes off-screen/minimized/untitled windows, but still admits sub-pixel windows (tooltips, invisible helpers) and non-normal layers (menu bar, floating panels). If users report picking chrome, add `frame.width/height >= 20` and `windowLayer == 0`.
 - **`Casks/screenshotbutton.rb` `zap trash:` audit (resolved 2026-04-14):** Confirmed `LaunchAtLogin.setEnabled` writes the `launchAtLogin` flag via `UserDefaults.standard`, which lands in `~/Library/Preferences/dev.greglamb.ScreenshotButton.plist`. The existing `zap trash:` entry is correct; no change needed.

@@ -10,29 +10,80 @@ final class OverlayManager {
     let controller: CaptureController
     let notifier: any Notifying
     private(set) var panels: [OverlayPanel] = []
-    private var views: [OverlayView] = []
+    private(set) var views: [OverlayView] = []
     private var windows: [CapturedWindow] = []
-    private var presentTask: Task<Void, Never>?
-    private var deliveryTask: Task<Void, Never>?
+    /// Set while the overlay shows a still picture instead of the live screen.
+    private var frozen: FrozenScreen?
+    private(set) var presentTask: Task<Void, Never>?
+    private(set) var deliveryTask: Task<Void, Never>?
+    private let show: @MainActor (OverlayPanel) -> Void
 
     var mode: CaptureMode { controller.session.mode }
 
-    init(controller: CaptureController, notifier: any Notifying) {
+    /// `show` puts a panel on screen; tests replace it.
+    init(
+        controller: CaptureController,
+        notifier: any Notifying,
+        show: @escaping @MainActor (OverlayPanel) -> Void = { $0.makeKeyAndOrderFront(nil) }
+    ) {
         self.controller = controller
         self.notifier = notifier
+        self.show = show
     }
 
     /// Begins a capture session: starts the controller, presents per-screen
     /// overlays, and enumerates windows. Cancellable via `dismiss()`.
-    func begin(mode: CaptureMode, sink: SinkKind) {
+    ///
+    /// With `freezesScreen`, it first takes a picture of the display under the
+    /// pointer and covers only that display. Nothing of ours may appear before
+    /// the picture is taken: the overlay closes any open menu.
+    func begin(mode: CaptureMode, sink: SinkKind, freezesScreen: Bool = false) {
         guard controller.session.state == .idle else { return }
         controller.start(mode: mode, sink: sink)
+        let screenToFreeze = freezesScreen ? screenUnderPointer() : nil
+        let menus = freezesScreen ? controller.openMenus() : []
         presentTask = Task { [weak self] in
+            if let screenToFreeze {
+                await self?.freeze(screenToFreeze, menus: menus)
+            }
             await self?.present()
         }
     }
 
+    private func screenUnderPointer() -> NSScreen? {
+        let screens = NSScreen.screens
+        let index = HitTesting.screenIndex(at: NSEvent.mouseLocation, in: screens.map(\.frame))
+        return index.map { screens[$0] } ?? NSScreen.main
+    }
+
+    /// Takes the still picture. On failure the session is over, so `present()`
+    /// has nothing to do.
+    private func freeze(_ screen: NSScreen, menus: [OpenMenu]) async {
+        let image = await controller.pictureOrHandle(
+            displayID: screen.displayID, notifier: notifier
+        ) { [notifier] in
+            notifier.postPermissionDenied(kind: .screenRecording)
+        }
+        guard let image else {
+            controller.cancel()
+            return
+        }
+        let primaryHeight = primaryDisplayHeight()
+        frozen = FrozenScreen(
+            image: image,
+            displayFrame: screen.frame,
+            menus: menus.map {
+                OpenMenu(
+                    frame: ScreenCoordinates.flipY(rect: $0.frame, referenceHeight: primaryHeight),
+                    ownerPID: $0.ownerPID)
+            })
+    }
+
     private func present() async {
+        guard controller.session.state == .capturing else {
+            tearDown()
+            return
+        }
         let fetched = await controller.enumerateWindowsOrHandle(notifier: notifier) { [notifier] in
             notifier.postPermissionDenied(kind: .screenRecording)
         }
@@ -52,24 +103,47 @@ final class OverlayManager {
                 id: w.id,
                 frame: ScreenCoordinates.flipY(rect: w.frame, referenceHeight: primaryHeight),
                 title: w.title,
-                ownerName: w.ownerName
+                ownerName: w.ownerName,
+                ownerPID: w.ownerPID
             )
         }
-        panels = NSScreen.screens.map(OverlayPanel.init(screen:))
-        views = panels.enumerated().map { (idx, panel) in
-            let v = OverlayView(screen: NSScreen.screens[idx], manager: self)
-            panel.contentView = v
-            panel.makeKeyAndOrderFront(nil)
-            return v
+        // A frozen capture leaves the other displays live and uncovered.
+        let screens = NSScreen.screens.filter { frozen == nil || $0.frame == frozen?.displayFrame }
+        for screen in screens {
+            let panel = OverlayPanel(screen: screen)
+            let view = OverlayView(screen: screen, manager: self)
+            if let frozen {
+                panel.contentView = FrozenBackdropView(image: frozen.image, overlay: view)
+            } else {
+                panel.contentView = view
+            }
+            panels.append(panel)
+            views.append(view)
+            show(panel)
+            // The backdrop, not the overlay, is the content view when frozen.
+            if frozen != nil { panel.makeFirstResponder(view) }
+        }
+        // The frozen display can be unplugged while its picture is taken.
+        guard !views.isEmpty else {
+            dismiss()
+            return
         }
         refreshHover()
+    }
+
+    /// The pointer came back to a frozen display. Clicking a live display gives
+    /// another app the keyboard; take it back so Esc and Space work again.
+    func didEnter(_ view: OverlayView) {
+        guard frozen != nil, view.window?.isKeyWindow == false else { return }
+        view.window?.makeKey()
     }
 
     func didMove(to point: CGPoint, on view: OverlayView) {
         switch mode {
         case .window:
-            let topmost = HitTesting.topmost(at: point, in: windows)
-            views.forEach { $0.updateHoveredFrame(topmost?.frame) }
+            let target = window(at: point)
+            let frame = target.map { frozen?.frame(of: $0) ?? $0.frame }
+            views.forEach { $0.updateHoveredFrame(frame) }
         case .fullScreen:
             // One overlay per display, so the display under the pointer is the
             // one whose overlay reported the move. Highlighting every overlay
@@ -93,9 +167,18 @@ final class OverlayManager {
         didMove(to: location, on: views[index])
     }
 
+    private func window(at point: CGPoint) -> CapturedWindow? {
+        if let frozen { return frozen.window(at: point, in: windows) }
+        return HitTesting.topmost(at: point, in: windows)
+    }
+
     func didClickWindow(at point: CGPoint, on view: OverlayView) {
-        guard let target = HitTesting.topmost(at: point, in: windows) else {
+        guard let target = window(at: point) else {
             dismiss()
+            return
+        }
+        if let frozen {
+            deliverCut(frozen.frame(of: target), of: frozen)
             return
         }
         deliver { controller in try await controller.commitWindow(target) }
@@ -103,6 +186,10 @@ final class OverlayManager {
 
     /// Full-screen mode: any click picks the display the overlay sits on.
     func didClickFullScreen(on view: OverlayView) {
+        if let frozen {
+            deliverCut(frozen.displayFrame, of: frozen)
+            return
+        }
         let displayID = view.screen.displayID
         deliver { controller in try await controller.commitFullScreen(displayID: displayID) }
     }
@@ -111,6 +198,10 @@ final class OverlayManager {
         let rect = AreaGeometry.rectangle(from: start, to: end)
         if AreaGeometry.isCancel(rect) {
             dismiss()
+            return
+        }
+        if let frozen {
+            deliverCut(rect, of: frozen)
             return
         }
         let displayID = view.screen.displayID
@@ -127,6 +218,14 @@ final class OverlayManager {
             referenceHeight: view.screen.frame.height
         )
         deliver { controller in try await controller.commitArea(localQuartz, displayID: displayID) }
+    }
+
+    private func deliverCut(_ region: CGRect, of frozen: FrozenScreen) {
+        guard let picture = frozen.picture(of: region) else {
+            dismiss()
+            return
+        }
+        deliver { controller in try await controller.commitPicture(picture) }
     }
 
     /// Tears the overlays down, then runs `commit` on a fresh task. The
@@ -179,6 +278,7 @@ final class OverlayManager {
         panels.removeAll()
         views.removeAll()
         windows.removeAll()
+        frozen = nil
     }
 }
 

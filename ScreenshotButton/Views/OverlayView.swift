@@ -37,6 +37,10 @@ final class OverlayView: NSView {
         addTrackingArea(ta)
     }
 
+    override func mouseEntered(with event: NSEvent) {
+        manager?.didEnter(self)
+    }
+
     override func mouseMoved(with event: NSEvent) {
         let screenPoint = screenPoint(for: event)
         manager?.didMove(to: screenPoint, on: self)
