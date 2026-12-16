@@ -30,6 +30,7 @@
 - `ARCHITECTURE.md` lists module sub-directories that materialized as the matching tasks landed; keep it in sync as the layout evolves.
 - The `xcode-build-server`-driven SourceKit index occasionally lags after `xcodegen generate`; `bin/regen` already runs both. If LSP diagnostics persist, run `./bin/regen` again.
 - **Reveal-in-Finder on notification click** — clicking the "Screenshot saved to <folder>" notification should open the folder/select the file in Finder. Deferred from the 2026-06-12 hotkey-action/folder-sink design; needs a UNNotificationCategory with a reveal action plus a delegate route in `Notifier`.
+- **Two Dependabot PRs wait for a merge** (2026-12-16) — #4 (`actions/checkout` 4 to 7) and #1 (`softprops/action-gh-release` 2 to 3). Both majors move to Node 24, and the inputs that the workflows use did not change. PR checks do not run `release.yml`, so the next release is the first real test of both.
 
 ## Deferred from HDMI-capture fixes (2026-04-17)
 
