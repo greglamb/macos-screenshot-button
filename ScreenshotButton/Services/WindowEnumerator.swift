@@ -31,8 +31,27 @@ struct WindowEnumerator: SCShareableContentProviding {
                 id: sc.windowID,
                 frame: sc.frame,
                 title: sc.title,
-                ownerName: sc.owningApplication?.applicationName
+                ownerName: sc.owningApplication?.applicationName,
+                ownerPID: sc.owningApplication?.processID
             )
+        }
+    }
+
+    func openMenus() -> [OpenMenu] {
+        Self.menus(
+            in: CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? [])
+    }
+
+    /// Menus and submenus are the windows at the pop-up menu level.
+    static func menus(in windowInfo: [[String: Any]]) -> [OpenMenu] {
+        let menuLevel = Int(CGWindowLevelForKey(.popUpMenuWindow))
+        return windowInfo.compactMap { info in
+            guard info[kCGWindowLayer as String] as? Int == menuLevel,
+                let ownerPID = info[kCGWindowOwnerPID as String] as? pid_t,
+                let bounds = info[kCGWindowBounds as String] as? NSDictionary,
+                let frame = CGRect(dictionaryRepresentation: bounds)
+            else { return nil }
+            return OpenMenu(frame: frame, ownerPID: ownerPID)
         }
     }
 }

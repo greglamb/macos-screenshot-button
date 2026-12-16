@@ -22,6 +22,7 @@ final class HotkeyMonitor: HotkeyMonitoring {
     // is safe to call from any context. The MainActor reads inside apply are
     // not the reason for the escape hatch.
     nonisolated(unsafe) private var token: Any?
+    private var tap: KeyEventTap?
     private var currentBinding: HotkeyBinding?
     private let onFire: @MainActor () -> Void
 
@@ -33,12 +34,13 @@ final class HotkeyMonitor: HotkeyMonitoring {
         if let token { NSEvent.removeMonitor(token) }
     }
 
-    func apply(binding: HotkeyBinding?) -> ApplyOutcome {
+    func apply(binding: HotkeyBinding?, consumesKey: Bool) -> ApplyOutcome {
         // Always remove any existing monitor first.
         if let existing = token {
             NSEvent.removeMonitor(existing)
             token = nil
         }
+        tap = nil
         currentBinding = binding
 
         guard let binding else {
@@ -61,6 +63,23 @@ final class HotkeyMonitor: HotkeyMonitoring {
         }
 
         let label = binding.label
+        if consumesKey {
+            tap = KeyEventTap { [weak self] keyCode, modifiers in
+                // Our own windows keep the key, as they do with the global
+                // monitor: the Settings recorder may be listening for it.
+                guard let self, !NSApp.isActive,
+                    binding.matches(keyCode: keyCode, modifiers: modifiers)
+                else { return false }
+                // Return first: macOS disables a tap that answers slowly.
+                Task { self.fire() }
+                return true
+            }
+            if tap != nil {
+                hotkeyLog.info("registered consuming hotkey \(label, privacy: .public)")
+                return .applied
+            }
+            hotkeyLog.error("event tap refused; falling back to the observing monitor")
+        }
         token = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self else { return }
             // HotkeyModifiers(eventFlags:) keeps only Cmd/Opt/Ctrl/Shift. Fn is
@@ -75,12 +94,14 @@ final class HotkeyMonitor: HotkeyMonitoring {
             // The closure is invoked off-main from NSEvent's machinery;
             // hop to @MainActor before calling onFire (Swift 6 strict
             // concurrency).
-            Task { @MainActor [weak self] in
-                hotkeyLog.info("hotkey fired")
-                self?.onFire()
-            }
+            Task { @MainActor [weak self] in self?.fire() }
         }
         hotkeyLog.info("registered hotkey \(label, privacy: .public)")
         return .applied
+    }
+
+    private func fire() {
+        hotkeyLog.info("hotkey fired")
+        onFire()
     }
 }

@@ -11,6 +11,8 @@ final class HotkeySettingsViewModel {
     // Persisted via HotkeyActionStore (unlike `binding`, which the VM persists
     // itself) because the app's hotkey callback reads the same store at fire time.
     private(set) var action: HotkeyAction
+    /// Persisted via FreezeScreenStore, for the same reason as `action`.
+    private(set) var freezesScreen: Bool
 
     /// True while the recorder is listening for the next key press.
     private(set) var isRecording: Bool = false
@@ -35,13 +37,17 @@ final class HotkeySettingsViewModel {
         self.keyCapture = keyCapture
         self.binding = Self.load(from: defaults)
         self.action = HotkeyActionStore.load(from: defaults)
+        self.freezesScreen = FreezeScreenStore.load(from: defaults)
     }
 
     func setBinding(_ new: HotkeyBinding?) {
         persist(new)
         binding = new
+        applyBinding()
+    }
 
-        let outcome = monitor.apply(binding: new)
+    private func applyBinding() {
+        let outcome = monitor.apply(binding: binding, consumesKey: freezesScreen)
         switch outcome {
         case .applied:
             permissionDenied = false
@@ -98,6 +104,15 @@ final class HotkeySettingsViewModel {
         action = new
     }
 
+    /// Freezing needs the shortcut's key consumed, or the key press itself can
+    /// close the menu the user wants to capture. No-op on the monitor without a
+    /// shortcut, so it never prompts for Accessibility early.
+    func setFreezesScreen(_ new: Bool) {
+        FreezeScreenStore.save(new, to: defaults)
+        freezesScreen = new
+        if binding != nil { applyBinding() }
+    }
+
     private func persist(_ value: HotkeyBinding?) {
         if let value, let data = try? JSONEncoder().encode(value) {
             defaults.set(data, forKey: Self.defaultsKey)
@@ -109,15 +124,8 @@ final class HotkeySettingsViewModel {
     /// Apply the persisted binding (if any) to the live monitor. Call once at app launch.
     /// No-op when no binding is saved — avoids the Accessibility permission probe entirely.
     func start() async {
-        guard let binding else { return }
-        let outcome = monitor.apply(binding: binding)
-        switch outcome {
-        case .applied:
-            permissionDenied = false
-        case .permissionDenied:
-            permissionDenied = true
-            notifier.postPermissionDenied(kind: .accessibility)
-        }
+        guard binding != nil else { return }
+        applyBinding()
     }
 
     func openAccessibilitySettings() {
