@@ -6,19 +6,19 @@ import Testing
 
 @Suite("HotkeyBinding")
 struct HotkeyBindingTests {
+    // Explicit type: Xcode 16.2 cannot infer this list inline in `arguments:`.
+    static let functionKeys: [(number: Int, keyCode: Int)] = [
+        (1, kVK_F1), (2, kVK_F2), (3, kVK_F3), (4, kVK_F4), (5, kVK_F5),
+        (6, kVK_F6), (7, kVK_F7), (8, kVK_F8), (9, kVK_F9), (10, kVK_F10),
+        (11, kVK_F11), (12, kVK_F12), (13, kVK_F13), (14, kVK_F14), (15, kVK_F15),
+        (16, kVK_F16), (17, kVK_F17), (18, kVK_F18), (19, kVK_F19), (20, kVK_F20),
+    ]
+
     @Test("init?(fKeyNumber:) maps 1...20 to the matching kVK_F* keyCode",
-          arguments: [
-            (1, UInt16(kVK_F1)),  (2, UInt16(kVK_F2)),  (3, UInt16(kVK_F3)),
-            (4, UInt16(kVK_F4)),  (5, UInt16(kVK_F5)),  (6, UInt16(kVK_F6)),
-            (7, UInt16(kVK_F7)),  (8, UInt16(kVK_F8)),  (9, UInt16(kVK_F9)),
-            (10, UInt16(kVK_F10)),(11, UInt16(kVK_F11)),(12, UInt16(kVK_F12)),
-            (13, UInt16(kVK_F13)),(14, UInt16(kVK_F14)),(15, UInt16(kVK_F15)),
-            (16, UInt16(kVK_F16)),(17, UInt16(kVK_F17)),(18, UInt16(kVK_F18)),
-            (19, UInt16(kVK_F19)),(20, UInt16(kVK_F20))
-          ])
-    func mapsFKeyNumberToKeyCode(number: Int, expected: UInt16) {
+          arguments: HotkeyBindingTests.functionKeys)
+    func mapsFKeyNumberToKeyCode(number: Int, expected: Int) {
         let binding = HotkeyBinding(fKeyNumber: number)
-        #expect(binding?.keyCode == expected)
+        #expect(binding?.keyCode == UInt16(expected))
         #expect(binding?.modifiers == [])
         #expect(binding?.label == "F\(number)")
     }
