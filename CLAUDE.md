@@ -22,13 +22,18 @@ Use `xcodebuildmcp` CLI for builds, tests, and simulator interaction. Discover c
 
 When skills or plugins give conflicting guidance, follow this order:
 1. This file and `.claude/rules/` — project-specific, always wins
-2. Hudson Pro skills — targeted LLM mistake corrections
-3. Axiom skills — broad framework coverage
+2. The swift-dev plugin's skills (`/swift-dev:*`) — Swift-specific workflows (build-fix, verify-ui, watch-sim, health-check, release) and the `swift-reviewer` checklist
+3. Apple's Xcode agent skills — first-party, current-OS API guidance
+4. Hudson Pro skills — targeted LLM mistake corrections
+5. Axiom skills — broad framework coverage
+
+Rule of thumb: for any Swift/Xcode/Apple-platform question (which API, build command, lint rule, how to verify) go down the ladder: swift-dev skills → Apple → Hudson Pro → Axiom. Process (planning, TDD, review, debugging) follows this file's Workflow section.
+
 If still ambiguous, prefer the approach that targets this project's minimum deployment target.
 
 ## Workflow
 
-1. Check if Axiom or a Hudson Pro skill covers the task
+1. Write the failing test first (Swift Testing, see `.claude/rules/testing.md`), then the code; for Swift/Xcode/Apple specifics check the swift-dev skills, then Apple, Hudson Pro, Axiom
 2. Write code following skill guidance
 3. Build — read errors, fix, rebuild
 4. Run tests — fix failures
@@ -140,31 +145,41 @@ Automatically runs `episodic-memory sync` before the vibeplan command executes.
 - **CHANGELOG release promotion (Keep a Changelog)**: Before pushing any `v*` tag, promote everything currently under `## [Unreleased]` to a new dated section `## [vX.Y.Z] - YYYY-MM-DD` matching the tag, and leave `## [Unreleased]` empty (with empty `### Added/Changed/Fixed/Removed` subsections as needed). Commit that change in the same commit the tag points at — do NOT push the tag first and the changelog update later. If a release is later deleted/retagged, also undo the promotion so we don't end up with a section for a tag that no longer exists.
 <!-- goodvibes-workflow:end -->
 
-<!-- swift-dev:managed:suggest-skills -->
+<!-- swift:managed:verification -->
+## Verification backends
 
+Pick the cheapest backend that can actually observe the thing you changed. A green build is not verification of UI work.
+
+1. **Xcode MCP server** (`xcode`, via `xcrun mcpbridge`) — SwiftUI preview rendering (views, widgets, complications, light/dark, localizations), Swift REPL in project context, LLDB, build settings/entitlements/Info.plist edits, and simulator/device interaction including Apple Watch (Digital Crown, side button). Needs Xcode 26.3+/27 running with this project open. **Always use this for watchOS UI and for complications.**
+2. **`mobilebuildmcp` CLI** — headless build/test loops with structured results, iOS simulator UI automation (`simulator snapshot-ui` → `ui-automation tap`/`batch` → `ui-automation wait-for-ui`), screenshots, coverage, LLDB. Works with Xcode closed; use in CI. Set `MOBILEBUILDMCP_HEADLESS_LAUNCH=1` to keep the simulator from stealing focus.
+3. **`xcodebuild` + `xcrun simctl`** — fallback when neither is installed. Build with `generic/platform=…` destinations; screenshot with `xcrun simctl io <udid> screenshot`.
+
+Never hand-edit `.pbxproj`; use the Xcode MCP project tools, file-system-synchronized groups, or ask the user.
+<!-- /swift:managed:verification -->
+
+<!-- swift:managed:suggest-skills -->
 ## Suggest these manual skills when relevant
 
 The user won't remember these exist. Proactively suggest (don't auto-run) when the context fits:
 
-- `/swift-dev:build-fix` — when a build fails and the user wants an autonomous compile→fix→rebuild loop
-- `/swift-dev:verify-ui` — after any UI change, before declaring it done (builds, screenshots, reads a11y tree)
+- `/swift-dev:build-fix` — when a build fails and the user wants an autonomous compile→fix→rebuild loop (or use `/goal "build and tests green"` for an open-ended loop)
+- `/swift-dev:verify-ui` — after any UI change, before declaring it done (runs the app, snapshots the UI, or renders previews; drives the watch via Xcode MCP)
+- `/swift-dev:watch-sim` — before testing WatchConnectivity, companion installs, or anything on the watch app, when no active iPhone↔Watch simulator pair exists
 - `/swift-dev:health-check` — before a release, PR, or when the user asks "is this ready to ship?"
-- `swift-reviewer` subagent — when the user is about to commit or wants review; invoke via `superpowers:requesting-code-review` or directly with the Agent tool
+- `swift-reviewer` subagent — when the user is about to commit or wants review; invoke via the built-in `/code-review` or directly with the Agent tool
+<!-- /swift:managed:suggest-skills -->
 
-<!-- /swift-dev:managed:suggest-skills -->
-
-<!-- swift-dev:managed:consult-skills -->
-
+<!-- swift:managed:consult-skills -->
 ## Swift skills to consult during brainstorming, planning, and implementation
 
 Axiom is forced by its own session-start hook. These are not — check them explicitly when the domain matches:
 
+- **Apple's Xcode agent skills** (exported from Xcode 27: `swiftui-specialist`, `swiftui-whats-new-27`, `app-intents-specialist`, `modernize-tests`, `audit-xcode-security-settings`, …) — first-party guidance on current-OS APIs; prefer these over community skills when they disagree
 - **Hudson Pro skills** — SwiftUI, SwiftData, Concurrency, Testing patterns and anti-patterns
-- **Swift Architecture skill** — module layout, dependency direction, testability
+- **Swift Architecture skill** — module layout, dependency direction, testability, sharing code between iOS and watchOS targets
 - **Writing for Interfaces skill** — UX copy review, microcopy, button labels, error messages
 
-During `superpowers:brainstorming`: when the user's idea touches any of these domains, surface relevant skills before continuing the Socratic loop.
-During `superpowers:writing-plans`: consult these skills when specifying tasks in the affected domain.
+While brainstorming: when the user's idea touches any of these domains, surface the relevant skill before going further.
+While planning: consult these skills when specifying tasks in the affected domain.
 During implementation: reference the relevant skill before writing code in that domain.
-
-<!-- /swift-dev:managed:consult-skills -->
+<!-- /swift:managed:consult-skills -->

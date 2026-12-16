@@ -1,7 +1,7 @@
 {
   "enabledPlugins": {
-    "swift-dev@claude-gcode-tools": true,
     "axiom@axiom-marketplace": true,
-    "superpowers@superpowers-marketplace": true
+    "superpowers@superpowers-marketplace": true,
+    "swift-dev@skills-dir": true
   }
 }
