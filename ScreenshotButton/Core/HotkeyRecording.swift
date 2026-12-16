@@ -7,8 +7,8 @@ enum HotkeyRecordingOutcome: Sendable, Equatable {
     case cancelled
     /// Delete pressed alone — unbind the hotkey.
     case cleared
-    /// A typing key pressed with no modifier; binding it would swallow that
-    /// keystroke system-wide, so the recorder keeps listening instead.
+    /// A typing key pressed with no modifier; binding it would start a capture
+    /// on every press of that key, so the recorder keeps listening instead.
     case needsModifier
 }
 

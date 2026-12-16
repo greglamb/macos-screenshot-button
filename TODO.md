@@ -31,11 +31,6 @@
 - The `xcode-build-server`-driven SourceKit index occasionally lags after `xcodegen generate`; `bin/regen` already runs both. If LSP diagnostics persist, run `./bin/regen` again.
 - **Reveal-in-Finder on notification click** — clicking the "Screenshot saved to <folder>" notification should open the folder/select the file in Finder. Deferred from the 2026-06-12 hotkey-action/folder-sink design; needs a UNNotificationCategory with a reveal action plus a delegate route in `Notifier`.
 
-- **Cask uses a deprecated `depends_on macos:` form** (2026-12-16) — `Casks/screenshotbutton.rb` has `">= :sonoma"`, and brew asks for `:sonoma`. Confirm that the new form still means "Sonoma or newer" before the change.
-- **Two Dependabot PRs are open** (2026-12-16) — #4 (`actions/checkout` 4 to 7) and #1 (`softprops/action-gh-release` 2 to 3). Both failed on the CI signing error, so rebase them to get a valid check. #1 changes `release.yml`, which PR checks do not run.
-- **Agent docs name a CLI that is no longer installed** (2026-12-16) — `CLAUDE.md` (Build & test) and the `project-standards` skill say `xcodebuildmcp`; the newer sections say `mobilebuildmcp`. Both also still call the project unscaffolded.
-- **v0.0.10 changelog overstates the bare-key risk** (2026-12-16) — it says a bare shortcut could "swallow" typing. The global monitor only observes, so the shortcut would fire on each press instead.
-
 ## Deferred from HDMI-capture fixes (2026-04-17)
 
 - **Notification authorization still prompts under test.** `RunContext.isRunningTests()` now gates the Accessibility probe at launch so `xcodebuild test` stops raising the "would like to control this computer" dialog, but `Notifier.requestAuthorization()` is not gated. It has not been a problem in practice (notification grants are keyed to bundle id, not code signature, so it prompts once), but gate it too if it starts firing per-run.

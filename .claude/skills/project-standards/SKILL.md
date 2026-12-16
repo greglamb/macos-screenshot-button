@@ -9,7 +9,7 @@ This file is the source of truth for how work gets done in this repository. Read
 
 ## What this project is
 
-A macOS utility (Swift 6 / SwiftUI) centered on a screenshot-capture button. The Xcode project is not yet scaffolded — treat any architectural assumption as provisional until the actual project exists. Prefer SwiftUI-first patterns with AppKit bridging only where macOS requires it (status bar, global hotkeys, `ScreenCaptureKit`, etc.).
+A macOS utility (Swift 6 / SwiftUI) centered on a screenshot-capture button. `Project.yml` generates the Xcode project through XcodeGen; `docs/ARCHITECTURE.md` describes the module layout. Prefer SwiftUI-first patterns with AppKit bridging only where macOS requires it (status bar, global hotkeys, `ScreenCaptureKit`, etc.).
 
 ## Skill priority — read the right skill for the task
 
@@ -70,10 +70,10 @@ These are the principles the user explicitly called out. Apply them as *defaults
 
 ## Build & run
 
-- Use **`xcodebuildmcp`** CLI, not raw `xcodebuild`. It gives structured output that's faster to diagnose.
-  - `xcodebuildmcp build-and-run` — build + launch
-  - `xcodebuildmcp test-sim` — run tests (on sim, swap for `test-mac` when a macOS scheme exists)
-  - `xcodebuildmcp screenshot` / `describe-ui` — UI verification, required for any visual change
+- Use the **`mobilebuildmcp`** CLI, not raw `xcodebuild`. It gives structured output that's faster to diagnose. Both commands need `--project-path ScreenshotButton.xcodeproj --scheme ScreenshotButton`.
+  - `mobilebuildmcp macos build-and-run` — build + launch
+  - `mobilebuildmcp macos test` — run tests
+  - Its `ui-automation` commands drive simulators only. Any visual change still needs a check in the running app or in an Xcode preview.
 - When a build fails, consult `axiom:axiom-build` *before* editing code — environment issues masquerade as code bugs more often than the reverse.
 
 ## Git & commits

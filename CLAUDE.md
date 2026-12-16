@@ -1,20 +1,21 @@
 # macos-screenshot-button — Claude Code configuration
 
-macOS screenshot utility written in Swift/SwiftUI. Project is in initial scaffolding — Xcode project not yet created.
+macOS menu bar screenshot utility written in Swift/SwiftUI. `Project.yml` generates the Xcode project; run `./bin/regen` after you add or remove a source file.
 
 ## Build & test
 
-Use `xcodebuildmcp` CLI for builds, tests, and simulator interaction. Discover commands with `xcodebuildmcp --help` and `xcodebuildmcp tools`.
+Use the `mobilebuildmcp` CLI for builds and tests. Discover commands with `mobilebuildmcp macos --help`.
 
-- Build & run: `xcodebuildmcp build-and-run`
-- Test: `xcodebuildmcp test-sim`
-- Screenshot: `xcodebuildmcp screenshot`
-- Accessibility tree: `xcodebuildmcp describe-ui`
+- Build & run: `mobilebuildmcp macos build-and-run --project-path ScreenshotButton.xcodeproj --scheme ScreenshotButton`
+- Test: `mobilebuildmcp macos test --project-path ScreenshotButton.xcodeproj --scheme ScreenshotButton`
+- Lint: `./bin/lint`
+- UI checks: its `ui-automation` commands drive simulators only. Check this app in the running build or in an Xcode preview.
+- Do not pass `CODE_SIGN_IDENTITY=-` locally. It breaks the saved privacy permissions.
 
 ## Coding standards
 
 - Swift 6 strict concurrency
-- MVVM architecture (to be confirmed once the project is scaffolded)
+- MVVM architecture
 - No persistence framework yet — add SwiftData rules if/when introduced
 - Minimum 75% unit test coverage; all tests must pass before committing
 
@@ -37,7 +38,7 @@ If still ambiguous, prefer the approach that targets this project's minimum depl
 2. Write code following skill guidance
 3. Build — read errors, fix, rebuild
 4. Run tests — fix failures
-5. Verify UI changes with screenshot and describe-ui
+5. Verify UI changes in the running app or in an Xcode preview
 
 ## Git
 

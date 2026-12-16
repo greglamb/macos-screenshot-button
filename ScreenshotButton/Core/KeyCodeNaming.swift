@@ -16,8 +16,8 @@ enum KeyCodeNaming {
     }
 
     /// Only function keys may be bound bare. Every other key is something the
-    /// user types, and a modifier-free global shortcut on it would swallow that
-    /// keystroke system-wide.
+    /// user types, and a modifier-free global shortcut on it would start a
+    /// capture on every press.
     static func allowsBareBinding(_ keyCode: UInt16) -> Bool {
         functionKeys.keys.contains(keyCode)
     }

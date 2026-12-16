@@ -21,7 +21,7 @@ To set up a fresh checkout:
 
 This installs XcodeGen and `xcode-build-server` via Homebrew if missing, regenerates the `.xcodeproj`, and writes `buildServer.json` so SourceKit understands the project structure.
 
-## Module layout (target: when scaffolding completes)
+## Module layout
 
 ```
 ScreenshotButton/
