@@ -65,4 +65,16 @@ struct HitTestingTests {
         #expect(HitTesting.screenIndex(at: CGPoint(x: 100, y: 100), in: screens) == 0)
         #expect(HitTesting.screenIndex(at: CGPoint(x: 100, y: 1500), in: screens) == 1)
     }
+
+    @Test("A pointer on a display's top edge belongs to that display")
+    func screenIndexIncludesTopEdge() {
+        // AppKit reports the topmost row as maxY, so `contains` alone misses it.
+        let stacked = [
+            CGRect(x: 0, y: 0, width: 1440, height: 900),
+            CGRect(x: 0, y: 900, width: 1440, height: 900),
+        ]
+        #expect(HitTesting.screenIndex(at: CGPoint(x: 100, y: 900), in: stacked) == 0)
+        #expect(HitTesting.screenIndex(at: CGPoint(x: 100, y: 1800), in: stacked) == 1)
+        #expect(HitTesting.screenIndex(at: CGPoint(x: 100, y: 0), in: stacked) == 0)
+    }
 }

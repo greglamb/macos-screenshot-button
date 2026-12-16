@@ -9,4 +9,6 @@ struct CapturedWindow: Equatable, Sendable, Identifiable {
     let frame: CGRect
     let title: String?
     let ownerName: String?
+    /// Joins a window to its open menus, which are windows of the same process.
+    var ownerPID: pid_t?
 }
