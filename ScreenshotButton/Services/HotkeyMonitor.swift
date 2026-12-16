@@ -67,11 +67,11 @@ final class HotkeyMonitor: HotkeyMonitoring {
             tap = KeyEventTap { [weak self] keyCode, modifiers in
                 // Our own windows keep the key, as they do with the global
                 // monitor: the Settings recorder may be listening for it.
-                guard let self, !NSApp.isActive,
-                    binding.matches(keyCode: keyCode, modifiers: modifiers)
+                // NSRunningApplication, because this is not the main thread.
+                guard binding.matches(keyCode: keyCode, modifiers: modifiers),
+                    !NSRunningApplication.current.isActive
                 else { return false }
-                // Return first: macOS disables a tap that answers slowly.
-                Task { self.fire() }
+                Task { @MainActor [weak self] in self?.fire() }
                 return true
             }
             if tap != nil {

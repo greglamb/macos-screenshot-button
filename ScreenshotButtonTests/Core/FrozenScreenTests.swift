@@ -101,11 +101,16 @@ struct FrozenScreenTests {
         #expect(screen.window(at: CGPoint(x: 1060, y: 240), in: [owner, behind])?.id == 2)
     }
 
-    @Test("A menu that belongs to no listed window falls back to the window under the point")
-    func pointOnOrphanMenu() throws {
+    @Test("A menu that touches no window of its app is captured by itself, with its submenu")
+    func pointOnDetachedMenu() throws {
         let menu = OpenMenu(frame: CGRect(x: 1050, y: 215, width: 20, height: 10), ownerPID: 9)
+        let submenu = OpenMenu(frame: CGRect(x: 1070, y: 215, width: 20, height: 10), ownerPID: 9)
         let behind = window(2, Self.displayFrame, pid: 2)
-        let screen = try frozen(menus: [menu])
-        #expect(screen.window(at: CGPoint(x: 1060, y: 220), in: [behind])?.id == 2)
+        let screen = try frozen(menus: [menu, submenu])
+
+        let target = try #require(screen.window(at: CGPoint(x: 1060, y: 220), in: [behind]))
+
+        #expect(target.id != 2)
+        #expect(screen.frame(of: target) == CGRect(x: 1050, y: 215, width: 40, height: 10))
     }
 }

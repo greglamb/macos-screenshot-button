@@ -68,6 +68,7 @@
 		7CE128DA2FC88918B760EE76 /* RunContextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B93AC5D95FDD724C38074C7D /* RunContextTests.swift */; };
 		7D167F83C328EC2798221358 /* FakeScreenshotManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B5A2C8A51D99C29510F0839 /* FakeScreenshotManager.swift */; };
 		7E1A76753021FF73500B94CE /* KeyEventCapturing.swift in Sources */ = {isa = PBXBuildFile; fileRef = F78FCA6AB7E0F5BEF5E78905 /* KeyEventCapturing.swift */; };
+		7FC0DCE3BBA040D57055C96E /* KeyEventTapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C6E8D66673D0504FDA72BC6 /* KeyEventTapTests.swift */; };
 		8520F7CABC3B57C0CEF388ED /* ScreenCoordinates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 543F801D680D386BAB5ECF22 /* ScreenCoordinates.swift */; };
 		89098D66B922E06269B83EF6 /* KeyCodeNaming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D742080459007025095D077 /* KeyCodeNaming.swift */; };
 		8CEAEB1D39769F238A6016DC /* Notifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE35091118D1BA5658EB4541 /* Notifier.swift */; };
@@ -157,6 +158,7 @@
 		35D2FD41EA5FA340276E90B0 /* FileSinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSinkTests.swift; sourceTree = "<group>"; };
 		3731AE27828B92A36FCAD014 /* KeyEventTap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyEventTap.swift; sourceTree = "<group>"; };
 		3C40CEC0D4A0223BA0C66039 /* HotkeySettingsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeySettingsViewModelTests.swift; sourceTree = "<group>"; };
+		3C6E8D66673D0504FDA72BC6 /* KeyEventTapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyEventTapTests.swift; sourceTree = "<group>"; };
 		3C9391943301CE1D69591FC7 /* FakeSMAppService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeSMAppService.swift; sourceTree = "<group>"; };
 		3D742080459007025095D077 /* KeyCodeNaming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyCodeNaming.swift; sourceTree = "<group>"; };
 		3DA1688B0AB3CF83D4732DAF /* CaptureControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureControllerTests.swift; sourceTree = "<group>"; };
@@ -428,6 +430,7 @@
 				5E8CEDAF078AAD5544BEACBF /* FolderSinkTests.swift */,
 				26B1848CDD6BF807C2F0B3FD /* FreezeScreenStoreTests.swift */,
 				AA9183C8D1E461631B84E0C7 /* HotkeyActionStoreTests.swift */,
+				3C6E8D66673D0504FDA72BC6 /* KeyEventTapTests.swift */,
 				03C88F59BCEEF7A487B18979 /* LaunchAtLoginTests.swift */,
 				E932496C45317E1C25983600 /* NotifierTests.swift */,
 				D7BC8B6AB656C530CF868F1C /* PNGEncoderTests.swift */,
@@ -712,6 +715,7 @@
 				F48A2D773407F300FDCD966D /* HotkeyRecordingViewModelTests.swift in Sources */,
 				64FF54C76C602AFEB4681408 /* HotkeySettingsViewModelTests.swift in Sources */,
 				3DB7824BE740992D7998CA7C /* KeyCodeNamingTests.swift in Sources */,
+				7FC0DCE3BBA040D57055C96E /* KeyEventTapTests.swift in Sources */,
 				D786D52DE2209180EB64C5DF /* LaunchAtLoginTests.swift in Sources */,
 				1906F5712176A7DF18C7DF35 /* NotifierTests.swift in Sources */,
 				3FD8BCCBB5870E021F054F6F /* OverlayManagerTests.swift in Sources */,

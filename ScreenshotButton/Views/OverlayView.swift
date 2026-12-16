@@ -38,10 +38,11 @@ final class OverlayView: NSView {
     }
 
     override func mouseEntered(with event: NSEvent) {
-        manager?.didEnter(self)
+        manager?.reclaimKeyboard(for: self)
     }
 
     override func mouseMoved(with event: NSEvent) {
+        manager?.reclaimKeyboard(for: self)
         let screenPoint = screenPoint(for: event)
         manager?.didMove(to: screenPoint, on: self)
     }

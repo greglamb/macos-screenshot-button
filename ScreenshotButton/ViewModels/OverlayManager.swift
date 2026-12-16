@@ -38,6 +38,9 @@ final class OverlayManager {
     /// pointer and covers only that display. Nothing of ours may appear before
     /// the picture is taken: the overlay closes any open menu.
     func begin(mode: CaptureMode, sink: SinkKind, freezesScreen: Bool = false) {
+        // A frozen display leaves the menu bar of the others usable, so a live
+        // capture can start from there. It replaces the frozen one.
+        if !freezesScreen, frozen != nil, !panels.isEmpty { dismiss() }
         guard controller.session.state == .idle else { return }
         controller.start(mode: mode, sink: sink)
         let screenToFreeze = freezesScreen ? screenUnderPointer() : nil
@@ -131,9 +134,9 @@ final class OverlayManager {
         refreshHover()
     }
 
-    /// The pointer came back to a frozen display. Clicking a live display gives
-    /// another app the keyboard; take it back so Esc and Space work again.
-    func didEnter(_ view: OverlayView) {
+    /// The pointer is on a frozen display. A click on a live display, or ⌘Tab,
+    /// gives another app the keyboard; take it back so Esc and Space work.
+    func reclaimKeyboard(for view: OverlayView) {
         guard frozen != nil, view.window?.isKeyWindow == false else { return }
         view.window?.makeKey()
     }

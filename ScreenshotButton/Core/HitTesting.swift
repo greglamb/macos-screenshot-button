@@ -13,8 +13,9 @@ enum HitTesting {
     /// AppKit reports a pointer on the top row as `maxY`, which `contains`
     /// puts on the display above, or on none.
     static func screenIndex(at point: CGPoint, in screenFrames: [CGRect]) -> Int? {
-        screenFrames.firstIndex {
-            $0.minX <= point.x && point.x < $0.maxX && $0.minY < point.y && point.y <= $0.maxY
-        } ?? screenFrames.firstIndex { $0.contains(point) }
+        let index = screenFrames.firstIndex { frame in
+            (frame.minX..<frame.maxX).contains(point.x) && point.y > frame.minY && point.y <= frame.maxY
+        }
+        return index ?? screenFrames.firstIndex { $0.contains(point) }
     }
 }

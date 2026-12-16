@@ -40,15 +40,17 @@ struct FrozenScreen: Sendable {
     }
 
     /// The window to capture for a click at `point`. A menu stands for the
-    /// window it belongs to. `windows` is in front-to-back order.
+    /// window it belongs to, or for itself when it touches none, like a menu
+    /// bar menu above a small window. `windows` is in front-to-back order.
     func window(at point: CGPoint, in windows: [CapturedWindow]) -> CapturedWindow? {
-        if let menu = menus.first(where: { $0.frame.contains(point) }),
-            let owner = windows.first(where: {
-                $0.ownerPID == menu.ownerPID && frame(of: $0).contains(menu.frame)
-            })
-        {
-            return owner
+        guard let menu = menus.first(where: { $0.frame.contains(point) }) else {
+            return HitTesting.topmost(at: point, in: windows)
         }
-        return HitTesting.topmost(at: point, in: windows)
+        let owner = windows.first {
+            $0.ownerPID == menu.ownerPID && frame(of: $0).contains(menu.frame)
+        }
+        return owner
+            ?? CapturedWindow(
+                id: kCGNullWindowID, frame: menu.frame, title: nil, ownerName: nil, ownerPID: menu.ownerPID)
     }
 }

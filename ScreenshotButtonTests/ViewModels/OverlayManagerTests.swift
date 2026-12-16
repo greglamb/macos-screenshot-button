@@ -22,9 +22,11 @@ struct OverlayManagerTests {
         screen = try #require(index.map { NSScreen.screens[$0] } ?? NSScreen.main)
     }
 
-    private func makeManager(windows: [CapturedWindow] = [], menus: [OpenMenu] = []) -> OverlayManager {
+    private func makeManager(
+        windows: Result<[CapturedWindow], any Error & Sendable> = .success([]), menus: [OpenMenu] = []
+    ) -> OverlayManager {
         let controller = CaptureController(
-            enumerator: FakeSCShareableContent(result: .success(windows), menus: menus),
+            enumerator: FakeSCShareableContent(result: windows, menus: menus),
             capturer: Capturer(manager: screenshots),
             fileSink: FileSink(
                 writer: FakeFileWriter(), opener: FakePreviewOpener(),
@@ -38,11 +40,20 @@ struct OverlayManagerTests {
         return OverlayManager(controller: controller, notifier: notifier, show: { _ in })
     }
 
-    /// A still picture at one pixel per point, so cut sizes read as points.
-    private func useScreenSizedPicture() async throws {
+    /// A still picture at one pixel per point, so cut sizes read as points. It
+    /// is red in `region` (global Cocoa space) and blue everywhere else.
+    private func useScreenSizedPicture(redIn region: CGRect = .zero) async throws {
+        let block = region.isEmpty ? .zero : CGRect(
+            x: region.minX - screen.frame.minX, y: screen.frame.maxY - region.maxY,
+            width: region.width, height: region.height)
         let picture = try TestImage.blue(
-            width: Int(screen.frame.width), height: Int(screen.frame.height), redBlock: .zero)
+            width: Int(screen.frame.width), height: Int(screen.frame.height), redBlock: block)
         await screenshots.setResult(.success(picture))
+    }
+
+    private func deliveredColors() throws -> [TestImage.Pixel] {
+        let image = try #require(pasteboard.writtenImages.first)
+        return try TestImage.colors(in: try #require(image.cgImage(forProposedRect: nil, context: nil, hints: nil)))
     }
 
     private func overlay(of manager: OverlayManager) throws -> OverlayView {
@@ -86,17 +97,18 @@ struct OverlayManagerTests {
 
     @Test("A frozen area is cut from the picture, not captured again", .timeLimit(.minutes(1)))
     func frozenAreaIsCut() async throws {
-        try await useScreenSizedPicture()
+        let area = onScreen(10, 20, 30, 40)
+        try await useScreenSizedPicture(redIn: area)
         let manager = makeManager()
         manager.begin(mode: .area, sink: .toClipboard, freezesScreen: true)
         await manager.presentTask?.value
 
-        let area = onScreen(10, 20, 30, 40)
         manager.didCompleteArea(
             from: area.origin, to: CGPoint(x: area.maxX, y: area.maxY), on: try overlay(of: manager))
         await manager.deliveryTask?.value
 
         #expect(pasteboard.writtenImages.map(\.size) == [CGSize(width: 30, height: 40)])
+        #expect(try deliveredColors() == [.red])
         #expect(await screenshots.captureCount == 1)
         #expect(manager.panels.isEmpty)
         #expect(manager.controller.session.state == .idle)
@@ -118,11 +130,11 @@ struct OverlayManagerTests {
 
     @Test("A frozen window capture includes the window's open menu", .timeLimit(.minutes(1)))
     func frozenWindowIncludesMenu() async throws {
-        try await useScreenSizedPicture()
+        try await useScreenSizedPicture(redIn: onScreen(10, 10, 130, 50))
         let window = CapturedWindow(
             id: 1, frame: try quartz(onScreen(10, 10, 100, 50)), title: "Doc", ownerName: "App", ownerPID: 7)
         let menu = OpenMenu(frame: try quartz(onScreen(110, 20, 30, 20)), ownerPID: 7)
-        let manager = makeManager(windows: [window], menus: [menu])
+        let manager = makeManager(windows: .success([window]), menus: [menu])
         manager.begin(mode: .window, sink: .toClipboard, freezesScreen: true)
         await manager.presentTask?.value
 
@@ -131,6 +143,7 @@ struct OverlayManagerTests {
         await manager.deliveryTask?.value
 
         #expect(pasteboard.writtenImages.map(\.size) == [CGSize(width: 130, height: 50)])
+        #expect(try deliveredColors() == [.red])
     }
 
     @Test("If the picture fails, the user is told and no overlay appears", .timeLimit(.minutes(1)))
@@ -147,14 +160,31 @@ struct OverlayManagerTests {
 
     @Test("Missing Screen Recording permission is reported once", .timeLimit(.minutes(1)))
     func permissionDeniedIsReportedOnce() async {
+        // A real denial fails the picture and the window list alike.
         await screenshots.setResult(.failure(SCStreamError(.userDeclined)))
-        let manager = makeManager()
+        let manager = makeManager(windows: .failure(SCStreamError(.userDeclined)))
         manager.begin(mode: .area, sink: .toClipboard, freezesScreen: true)
         await manager.presentTask?.value
 
         #expect(notifier.permissionDeniedKinds == [.screenRecording])
         #expect(notifier.posts.isEmpty)
         #expect(manager.controller.session.state == .idle)
+    }
+
+    @Test("A menu bar capture replaces a frozen one, because the menu bar stays usable", .timeLimit(.minutes(1)))
+    func liveCaptureReplacesFrozen() async throws {
+        try await useScreenSizedPicture()
+        let manager = makeManager()
+        manager.begin(mode: .area, sink: .toClipboard, freezesScreen: true)
+        await manager.presentTask?.value
+
+        manager.begin(mode: .window, sink: .toPreview)
+        await manager.presentTask?.value
+
+        #expect(manager.controller.session.mode == .window)
+        #expect(manager.panels.count == NSScreen.screens.count)
+        #expect(manager.panels.allSatisfy { $0.contentView is OverlayView })
+        manager.dismiss()
     }
 
     @Test("Esc during the picture leaves no overlay behind", .timeLimit(.minutes(1)))
